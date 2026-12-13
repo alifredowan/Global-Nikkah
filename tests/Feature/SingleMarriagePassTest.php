@@ -54,14 +54,14 @@ class SingleMarriagePassTest extends TestCase
         $response = $this->get(route('subscription.pricing'));
 
         $response->assertStatus(200);
-        $response->assertSee('Single Marriage Pass: Pay Once Until Nikah');
+        $response->assertSee('Single Marriage Pass: Active Until Nikah');
         $response->assertSee('Standard Nikah Pass');
         $response->assertSee('VIP Barakah Pass');
         $response->assertSee('Free Seeker');
         $response->assertSee('Free Forever');
         $response->assertSee('$49.00');
         $response->assertSee('$99.00');
-        $response->assertSee('Pay 1-Time');
+        $response->assertSee('One-Time Payment');
         $response->assertSee('Active Until Confirmed Nikah');
         $response->assertDontSee('/ month');
     }

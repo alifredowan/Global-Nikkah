@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password as PasswordBroker;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -240,11 +241,11 @@ class AuthController extends Controller
             ]);
         }
 
-        if ($status === PasswordBroker::RESET_LINK_SENT) {
-            return back()->with('status', __($status));
+        if ($status === PasswordBroker::RESET_THROTTLED) {
+            return back()->withInput($request->only('email'))->withErrors(['email' => __($status)]);
         }
 
-        return back()->withErrors(['email' => __($status)]);
+        return back()->with('status', 'If an account exists for that email address, a password reset link has been sent.');
     }
 
     public function showResetPassword(Request $request, string $token): View
@@ -311,10 +312,17 @@ class AuthController extends Controller
             return redirect()->route('verification.notice')->with('error', 'Invalid verification link parameters.');
         }
 
-        if (! $user->hasVerifiedEmail()) {
-            $user->markEmailAsVerified();
-            $user->update(['is_verified' => true, 'is_active' => true]);
-            AuditLog::record($user->id, 'email_verified', 'User', $user->id, ['email' => $user->email]);
+        if ($user->hasVerifiedEmail()) {
+            return redirect()->route(Auth::check() ? 'dashboard' : 'login')
+                ->with('info', 'Your email address is already verified. Please sign in to your account.');
+        }
+
+        $user->markEmailAsVerified();
+        $user->update(['is_verified' => true]);
+        AuditLog::record($user->id, 'email_verified', 'User', $user->id, ['email' => $user->email]);
+
+        if (! $user->is_active) {
+            return redirect()->route('login')->withErrors(['email' => 'This account has been deactivated or suspended.']);
         }
 
         if (! Auth::check()) {
@@ -336,26 +344,27 @@ class AuthController extends Controller
         $email = $request->input('email') ?: session('registered_email') ?: session('unverified_email');
         $user = Auth::user();
 
-        if (! $user && $email) {
-            $user = User::where('email', strtolower(trim((string) $email)))->first();
+        if ($user && $user->hasVerifiedEmail()) {
+            return redirect()->route('dashboard');
         }
 
-        if (! $user) {
+        if (! $user && ! $email) {
             return back()->withErrors(['email' => 'Please enter the email address you used during registration.']);
         }
 
-        if ($user->hasVerifiedEmail()) {
-            return redirect()->route('login')->with('info', 'Your email address is already verified. Please sign in to your account.');
-        }
+        $email = $user ? $user->email : strtolower(trim((string) $email));
+        $user ??= User::where('email', $email)->first();
 
-        try {
-            $user->sendEmailVerificationNotification();
-        } catch (\Throwable $e) {
-            Log::warning('Resend email verification failed: '.$e->getMessage());
+        if ($user && ! $user->hasVerifiedEmail() && RateLimiter::attempt('verification-email:'.$user->id, 1, fn () => true, 60)) {
+            try {
+                $user->sendEmailVerificationNotification();
+            } catch (\Throwable $e) {
+                Log::warning('Resend email verification failed: '.$e->getMessage());
+            }
         }
 
         return back()
-            ->with('registered_email', $user->email)
-            ->with('success', 'A fresh verification email has been dispatched to '.$user->email.'. Please check your inbox and spam folder.');
+            ->with('registered_email', $email)
+            ->with('success', 'If '.$email.' belongs to an unverified account, a fresh verification email has been sent. Please check your inbox and spam folder.');
     }
 }

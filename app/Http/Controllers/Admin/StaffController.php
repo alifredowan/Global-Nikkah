@@ -120,6 +120,10 @@ class StaffController extends Controller
 
         $staff->update(['is_active' => ! $staff->is_active]);
 
+        if (! $staff->is_active) {
+            $staff->tokens()->delete();
+        }
+
         $statusText = $staff->is_active ? 'activated' : 'deactivated';
 
         AuditLog::record(Auth::id(), "staff_{$statusText}", 'User', $staff->id);
@@ -127,4 +131,3 @@ class StaffController extends Controller
         return back()->with('success', "Staff account {$statusText} successfully.");
     }
 }
-

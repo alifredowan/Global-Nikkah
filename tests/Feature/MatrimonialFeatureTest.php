@@ -159,8 +159,8 @@ class MatrimonialFeatureTest extends TestCase
 
         $bride->update(['is_active' => false]);
         $inactiveResponse = $this->actingAs($bride)->get(route('photos.view', $primaryPhoto->id));
-        $inactiveResponse->assertOk();
-        $this->assertSame('image/svg+xml', $inactiveResponse->headers->get('Content-Type'));
+        $inactiveResponse->assertRedirect(route('login'));
+        $this->assertGuest();
     }
 
     public function test_registration_rejects_duplicate_email_case_insensitively_and_with_spaces(): void

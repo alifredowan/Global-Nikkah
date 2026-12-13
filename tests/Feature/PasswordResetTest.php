@@ -32,7 +32,7 @@ class PasswordResetTest extends TestCase
         $response = $this->get(route('password.request'));
 
         $response->assertOk();
-        $response->assertSee('Forgot Password?');
+        $response->assertSee('Reset your password');
     }
 
     public function test_reset_password_link_can_be_requested(): void
@@ -54,13 +54,17 @@ class PasswordResetTest extends TestCase
         ]);
     }
 
-    public function test_reset_password_link_fails_for_unknown_email(): void
+    public function test_reset_password_link_for_unknown_email_shows_generic_status(): void
     {
+        Notification::fake();
+
         $response = $this->post(route('password.email'), [
             'email' => 'nonexistent.'.Str::random(8).'@example.com',
         ]);
 
-        $response->assertSessionHasErrors(['email']);
+        $response->assertSessionHasNoErrors();
+        $response->assertSessionHas('status');
+        Notification::assertNothingSent();
     }
 
     public function test_reset_password_screen_can_be_rendered(): void
@@ -74,7 +78,7 @@ class PasswordResetTest extends TestCase
         ]));
 
         $response->assertOk();
-        $response->assertSee('Reset Password');
+        $response->assertSee('Set a new password');
         $response->assertSee($user->email);
     }
 

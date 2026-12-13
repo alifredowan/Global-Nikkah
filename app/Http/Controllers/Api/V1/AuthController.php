@@ -11,6 +11,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Propaganistas\LaravelPhone\Rules\Phone;
@@ -80,8 +81,14 @@ class AuthController extends Controller
             'password' => Hash::make($validated['password']),
             'role' => 'seeker',
             'is_active' => true,
-            'email_verified_at' => now(),
+            'email_verified_at' => null,
         ]);
+
+        try {
+            $user->sendEmailVerificationNotification();
+        } catch (\Throwable $e) {
+            Log::warning('API email verification dispatch failed: '.$e->getMessage());
+        }
 
         Profile::create([
             'user_id' => $user->id,
@@ -95,13 +102,9 @@ class AuthController extends Controller
             'starts_at' => now(),
         ]);
 
-        $token = $user->createToken('auth-token')->plainTextToken;
-
         return response()->json([
             'status' => 'success',
-            'message' => 'User registered successfully',
-            'token' => $token,
-            'user' => $user->load('profile'),
+            'message' => 'Account registered. Please verify your email address before signing in.',
         ], 201);
     }
 
@@ -122,6 +125,13 @@ class AuthController extends Controller
                 'status' => 'error',
                 'message' => 'Invalid email or password',
             ], 401);
+        }
+
+        if (! $user->hasVerifiedEmail()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Please verify your email address before signing in.',
+            ], 403);
         }
 
         if (! $user->is_active) {

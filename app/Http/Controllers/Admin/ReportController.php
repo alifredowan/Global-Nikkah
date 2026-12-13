@@ -36,6 +36,7 @@ class ReportController extends Controller
 
         if ($action === 'suspend' || $action === 'ban') {
             $reportedUser->update(['is_active' => false]);
+            $reportedUser->tokens()->delete();
         }
 
         $report->update([
@@ -54,4 +55,3 @@ class ReportController extends Controller
         return back()->with('success', "Report has been successfully processed with action: {$action}.");
     }
 }
-

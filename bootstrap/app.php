@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\EnsureHasAdminPermission;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\EnsureUserIsModerator;
 use App\Http\Middleware\EnsureUserIsSuperAdmin;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -27,6 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(AddSecurityHeaders::class);
+        $middleware->appendToGroup('web', EnsureUserIsActive::class);
 
         $middleware->validateCsrfTokens(except: [
             'webhook/*',
@@ -34,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->alias([
+            'active' => EnsureUserIsActive::class,
             'moderator' => EnsureUserIsModerator::class,
             'super_admin' => EnsureUserIsSuperAdmin::class,
             'permission' => EnsureHasAdminPermission::class,

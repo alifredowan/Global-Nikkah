@@ -165,8 +165,8 @@ class AdminPaymentSettingsTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertDontSee('/ month');
-        $response->assertSee('Pay 1-Time');
-        $response->assertSee('Active Until Confirmed Nikah');
+        $response->assertSee('Pay Once Until Nikah');
+        $response->assertSee('One-time');
     }
 
     public function test_admin_can_test_stripe_gateway_connection_success(): void

@@ -74,6 +74,6 @@ class SitemapAndRobotsTest extends TestCase
         $response = $this->get(route('landing'));
 
         $response->assertOk();
-        $response->assertSee('<link rel="icon" href="'.asset('favicon.svg').'" type="image/svg+xml">', false);
+        $response->assertSee('<link rel="icon" href="'.asset('favicon.png').'" type="image/png">', false);
     }
 }

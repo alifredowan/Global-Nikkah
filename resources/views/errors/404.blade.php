@@ -27,7 +27,7 @@
         </div>
 
         <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <a href="{{ route('home') }}" class="btn-primary w-full sm:w-auto h-11 px-6 text-xs font-semibold inline-flex items-center justify-center gap-1.5">
+            <a href="{{ route('landing') }}" class="btn-primary w-full sm:w-auto h-11 px-6 text-xs font-semibold inline-flex items-center justify-center gap-1.5">
                 <span aria-hidden="true">&larr;</span>
                 <span>Return to Home</span>
             </a>

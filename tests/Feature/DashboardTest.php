@@ -34,10 +34,10 @@ class DashboardTest extends TestCase
         $response = $this->actingAs($user)->get(route('dashboard'));
 
         $response->assertOk()
-            ->assertSee('Your path to a blessed union, in one place.')
+            ->assertSee('Your matrimonial journey, organized with clarity and dignity.')
             ->assertSee('Complete your matrimonial profile')
-            ->assertSeeText('Trust & family')
-            ->assertSee('Profile setup')
+            ->assertSeeText('Trust & Family Oversight')
+            ->assertSee('Onboarding Checklist')
             ->assertSee('Add a primary photo');
     }
 }

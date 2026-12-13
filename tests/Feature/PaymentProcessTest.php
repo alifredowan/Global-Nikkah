@@ -60,7 +60,7 @@ class PaymentProcessTest extends TestCase
         $response = $this->get(route('subscription.pricing'));
 
         $response->assertStatus(200)
-            ->assertSee('Stripe Checkout')
+            ->assertSee('Stripe & Cards')
             ->assertSee('PayPal Express');
     }
 
@@ -71,10 +71,10 @@ class PaymentProcessTest extends TestCase
         $response = $this->actingAs($seeker)->get(route('subscription.checkout', 'premium'));
 
         $response->assertStatus(200)
-            ->assertSee('Credit / Debit Card')
+            ->assertSee('Credit or Debit Card')
             ->assertSee('Stripe')
             ->assertSee('PayPal')
-            ->assertSee('Developer / Demo Mode');
+            ->assertSee('Developer Test Mode');
     }
 
     public function test_checkout_process_with_simulated_payment(): void

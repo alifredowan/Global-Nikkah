@@ -402,7 +402,7 @@ class InterestNotificationAndReverbTest extends TestCase
         $profilePage = $this->actingAs($recipient)->get(route('discovery.show', $sender->id));
         $profilePage->assertOk();
         $profilePage->assertSee('Priya Candidate');
-        $profilePage->assertSee('has expressed Halal Interest in you!');
+        $profilePage->assertSee('has expressed interest in your profile');
         $profilePage->assertSee('Accept Interest');
         $profilePage->assertSee('Decline');
 
