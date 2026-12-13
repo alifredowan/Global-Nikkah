@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Events\MessageSentEvent;
 use App\Http\Requests\Chat\SendMessageRequest;
 use App\Models\AuditLog;
 use App\Models\Conversation;
@@ -13,14 +12,13 @@ use App\Models\Message;
 use App\Models\Report;
 use App\Models\User;
 use App\Models\WaliLink;
-use App\Notifications\NewChatMessageNotification;
+use App\Services\MatrimonialNotificationService;
 use App\Services\MessageModerationService;
 use App\Services\WaliWorkflowService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -28,7 +26,8 @@ class ChatController extends Controller
 {
     public function __construct(
         protected MessageModerationService $moderationService,
-        protected WaliWorkflowService $waliService
+        protected WaliWorkflowService $waliService,
+        protected MatrimonialNotificationService $notificationService
     ) {}
 
     public function index(): View
@@ -225,28 +224,7 @@ class ChatController extends Controller
 
         $conversation->touch();
 
-        // 1. Broadcast MessageSentEvent over Reverb WebSocket (safeguarded)
-        try {
-            broadcast(new MessageSentEvent($message))->toOthers();
-        } catch (\Throwable $e) {
-            Log::warning('Reverb message broadcast failed: '.$e->getMessage());
-        }
-
-        // 2. Dispatch notifications to all other participants (seekers & chaperone walis)
-        foreach ($conversation->participants as $participant) {
-            if ($participant->id !== $user->id) {
-                try {
-                    $isChaperone = ($participant->pivot->role === 'wali_chaperone');
-                    $participant->notify(new NewChatMessageNotification(
-                        message: $message,
-                        targetUserId: $participant->id,
-                        isWali: $isChaperone
-                    ));
-                } catch (\Throwable $e) {
-                    Log::warning('Chat message notification failed: '.$e->getMessage());
-                }
-            }
-        }
+        $this->notificationService->messageSent($message, $conversation, $user);
 
         if ($scanResult['is_flagged']) {
             AuditLog::record($user->id, 'message_flagged', 'Message', $message->id, [

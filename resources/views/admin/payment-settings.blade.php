@@ -88,7 +88,7 @@
 
                     @if($stripeSettings['enabled'])
                         <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                             ACTIVE
                         </span>
                     @else
@@ -149,7 +149,7 @@
 
                     @if($paypalSettings['enabled'])
                         <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300">
-                            <span class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>
+                            <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>
                             ACTIVE
                         </span>
                     @else
@@ -501,7 +501,7 @@
         <!-- Submit Button -->
         <div class="flex items-center justify-end gap-3 pt-2">
             <button type="submit"
-                    class="px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-lg shadow-emerald-950/30 transition cursor-pointer flex items-center gap-2 active:scale-95">
+                    class="px-8 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-lg shadow-emerald-950/30 transition cursor-pointer flex items-center gap-2">
                 <span>💾</span>
                 <span>Save Payment Gateway Configurations</span>
             </button>

@@ -122,6 +122,10 @@ class DiscountCode extends Model
             return ['valid' => false, 'reason' => 'This special discount code is restricted to designated VIP/special accounts.'];
         }
 
+        if ($user && Subscription::where('user_id', $user->id)->where('promo_code', $this->code)->exists()) {
+            return ['valid' => false, 'reason' => 'You have already used this promo code.'];
+        }
+
         return ['valid' => true, 'reason' => null];
     }
 

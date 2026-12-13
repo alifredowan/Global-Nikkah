@@ -51,8 +51,8 @@ class PublicLegalPagesAndFooterTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Contact &amp; Safety', false);
-        $response->assertSee('support@globalnikkah.com');
-        $response->assertSee('safety@globalnikkah.com');
+        $response->assertSee('support@globalnikah.com');
+        $response->assertSee('safety@globalnikah.com');
     }
 
     public function test_unified_footer_is_visible_on_landing_page_with_dedicated_three_links(): void

@@ -148,7 +148,7 @@
 
         <!-- Footer Help -->
         <p class="text-center text-xs text-slate-500 dark:text-slate-400">
-            Need help? Reach out to our family support team at <a href="mailto:info@globalnikkah.com" class="text-emerald-600 dark:text-emerald-400 hover:underline">info@globalnikkah.com</a>
+            Need help? Reach out to our family support team at <a href="mailto:info@globalnikah.com" class="text-emerald-600 dark:text-emerald-400 hover:underline">info@globalnikah.com</a>
         </p>
 
     </div>

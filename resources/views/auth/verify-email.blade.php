@@ -11,7 +11,7 @@
 
             <div class="text-center pb-4 border-b border-[var(--border-subtle)]">
                 <a href="{{ route('landing') }}" class="inline-block mb-3">
-                    <img src="{{ asset('images/logo.png') }}" alt="Global Nikah" class="w-12 h-12 rounded-[var(--radius-sm)] object-cover mx-auto border border-[var(--border-default)] shadow-xs">
+                    <img src="{{ asset('images/logo.png') }}" alt="Global Nikkah" class="w-12 h-12 rounded-[var(--radius-sm)] object-cover mx-auto border border-[var(--border-default)] shadow-xs">
                 </a>
                 <h1 class="text-2xl font-serif font-bold text-[var(--text-primary)]">
                     Verify your email address

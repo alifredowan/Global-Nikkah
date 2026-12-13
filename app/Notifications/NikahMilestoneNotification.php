@@ -6,11 +6,12 @@ use App\Models\Marriage;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\BroadcastMessage;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class NikahMilestoneNotification extends Notification implements ShouldBroadcastNow
+class NikahMilestoneNotification extends Notification implements ShouldBroadcastNow, ShouldQueue
 {
     use Queueable;
 

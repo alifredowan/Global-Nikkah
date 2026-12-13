@@ -95,9 +95,12 @@ class PaymentWebhookController extends Controller
 
         Log::info("Received PayPal webhook event: {$eventType}");
 
-        if (in_array($eventType, ['PAYMENT.CAPTURE.COMPLETED', 'CHECKOUT.ORDER.APPROVED'], true)) {
+        // Only a completed capture means money was taken; an approved order has not been charged yet.
+        if ($eventType === 'PAYMENT.CAPTURE.COMPLETED') {
             $resource = $event['resource'] ?? [];
-            $paymentId = $resource['id'] ?? null;
+
+            // Record the order id (not the capture id) so this matches the success-page activation.
+            $paymentId = $resource['supplementary_data']['related_ids']['order_id'] ?? $resource['id'] ?? null;
 
             if ($paymentId) {
                 // Check if already processed
@@ -106,18 +109,14 @@ class PaymentWebhookController extends Controller
                     return response()->json(['status' => 'already_processed']);
                 }
 
-                // Custom metadata might be in custom_id
-                $customId = $resource['custom_id'] ?? null;
-                $meta = [];
-                if ($customId && str_starts_with($customId, '{')) {
-                    $meta = json_decode($customId, true) ?: [];
-                }
+                $purchase = $paypalService->extractPurchaseDetails($resource);
+                $meta = $purchase['meta'];
 
                 $userId = $meta['user_id'] ?? null;
                 $plan = $meta['plan'] ?? null;
                 $cycle = $meta['billing_cycle'] ?? 'one_time_marriage';
                 $promo = $meta['promo_code'] ?? null;
-                $amount = (float) ($resource['amount']['value'] ?? 0.0);
+                $amount = $purchase['amount'];
 
                 $user = $userId ? User::find($userId) : null;
                 if ($user && $plan && $this->isKnownPlan($plan)) {

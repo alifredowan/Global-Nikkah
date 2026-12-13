@@ -88,6 +88,13 @@ class DiscoveryApiController extends Controller
             ], 403);
         }
 
+        if ($user->role === 'seeker' && $user->gender && $targetUser->gender && $user->gender === $targetUser->gender) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'You can only view candidate profiles of the opposite gender.',
+            ], 403);
+        }
+
         if ($targetUser->isMarried() && $user->spouse()?->id !== $targetUser->id) {
             return response()->json(['status' => 'error', 'message' => 'This candidate is no longer available for matching.'], 404);
         }

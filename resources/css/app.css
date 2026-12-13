@@ -9,8 +9,8 @@
 @source '../views/**/*.blade.php';
 
 @theme {
-    --font-serif: 'Cormorant Garamond', Georgia, serif;
-    --font-sans: 'Source Sans 3', 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --font-sans: 'Figtree', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     --font-arabic: 'Amiri', 'Noto Naskh Arabic', serif;
 
     --color-emerald-deep: #0a3d31;
@@ -32,6 +32,52 @@
     --color-gold-400: #d4af37;
     --color-gold-100: #fcf6eb;
     --color-gold-50: #fdfaf4;
+
+    --color-emerald-400: #45c19c;
+    --color-emerald-300: #82cdb3;
+    --color-emerald-200: #b9e0d2;
+
+    /* Brand neutrals: slate and gray follow warm linen (light) and midnight emerald (dark) */
+    --color-slate-50: #fbf9f4;
+    --color-slate-100: #f4efe6;
+    --color-slate-200: #e9e1d3;
+    --color-slate-300: #d6cbbb;
+    --color-slate-400: #9a9184;
+    --color-slate-500: #6b665d;
+    --color-slate-600: #4d5550;
+    --color-slate-700: #2f3f39;
+    --color-slate-800: #1a2a25;
+    --color-slate-900: #14211d;
+    --color-slate-950: #0e1714;
+
+    --color-gray-50: #fbf9f4;
+    --color-gray-100: #f4efe6;
+    --color-gray-200: #e9e1d3;
+    --color-gray-300: #d6cbbb;
+    --color-gray-400: #9a9184;
+    --color-gray-500: #6b665d;
+    --color-gray-600: #4d5550;
+    --color-gray-700: #2f3f39;
+    --color-gray-800: #1a2a25;
+    --color-gray-900: #14211d;
+    --color-gray-950: #0e1714;
+
+    /* Brand gold: amber follows antique gold */
+    --color-amber-50: #fdfaf4;
+    --color-amber-100: #fbf3e2;
+    --color-amber-200: #f1e0bd;
+    --color-amber-300: #e2c891;
+    --color-amber-400: #d9b56f;
+    --color-amber-500: #c39a4e;
+    --color-amber-600: #9e7232;
+    --color-amber-700: #835c24;
+    --color-amber-800: #674719;
+    --color-amber-900: #543912;
+    --color-amber-950: #2d2412;
+
+    /* Calmer, consistent corners for the larger radius utilities */
+    --radius-2xl: 14px;
+    --radius-3xl: 18px;
 
     --color-linen: #fbf9f4;
     --color-linen-muted: #f4ede2;
@@ -58,16 +104,16 @@ body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-size: clamp(1rem, 0.4vw + 0.9rem, 1.0625rem); /* 16px mobile, 17px desktop */
-    font-weight: 450;
+    font-weight: 400;
     line-height: var(--leading-relaxed); /* 1.6 */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
 
-/* Headings: Cormorant Garamond 600-700, Tighter Line Height */
+/* Headings: Newsreader 500-600, Tighter Line Height */
 h1, .h1 {
     font-family: var(--font-serif);
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: -0.015em;
     line-height: 1.15;
     color: var(--text-primary);
@@ -75,7 +121,7 @@ h1, .h1 {
 
 h2, .h2 {
     font-family: var(--font-serif);
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: -0.01em;
     line-height: 1.2;
     color: var(--text-primary);
@@ -83,7 +129,7 @@ h2, .h2 {
 
 h3, .h3 {
     font-family: var(--font-serif);
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: -0.005em;
     line-height: 1.25;
     color: var(--text-primary);
@@ -125,13 +171,12 @@ h1.text-white, h2.text-white, h3.text-white, h4.text-white {
     letter-spacing: 0;
 }
 
-/* Micro-Interactions: 150-250ms ease-out, 2px hover lift */
+/* Micro-Interactions: quiet 180ms colour/shadow change, no movement */
 .hover-lift {
-    transition: transform 200ms ease-out, box-shadow 200ms ease-out;
+    transition: border-color 180ms ease-out, box-shadow 180ms ease-out;
 }
 .hover-lift:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
+    box-shadow: var(--shadow-sm);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -140,9 +185,6 @@ h1.text-white, h2.text-white, h3.text-white, h4.text-white {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
-    }
-    .hover-lift:hover {
-        transform: none !important;
     }
 }
 
@@ -234,12 +276,11 @@ h1.text-white, h2.text-white, h3.text-white, h4.text-white {
     box-shadow: 0 1px 3px rgba(10, 61, 49, 0.25);
     cursor: pointer;
     text-decoration: none;
-    transition: background-color 180ms ease-out, transform 180ms ease-out, box-shadow 180ms ease-out;
+    transition: background-color 180ms ease-out, box-shadow 180ms ease-out;
 }
 .btn-primary:hover {
     background-color: var(--accent-hover);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(10, 61, 49, 0.28);
+        box-shadow: 0 4px 10px rgba(10, 61, 49, 0.28);
 }
 .btn-primary:active {
     background-color: var(--accent-active);
@@ -274,8 +315,7 @@ h1.text-white, h2.text-white, h3.text-white, h4.text-white {
 }
 .btn-gold:hover {
     background-color: #ba883a;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 14px rgba(10, 61, 49, 0.32);
+        box-shadow: 0 6px 14px rgba(10, 61, 49, 0.32);
 }
 .btn-gold:hover .btn-arrow {
     transform: translateX(4px);
@@ -314,8 +354,7 @@ h1.text-white, h2.text-white, h3.text-white, h4.text-white {
 .btn-dark-secondary:hover {
     background-color: rgba(255, 255, 255, 0.12);
     border-color: rgba(255, 255, 255, 0.6);
-    transform: translateY(-1px);
-}
+    }
 .btn-dark-secondary:focus-visible {
     outline: none;
     box-shadow: 0 0 0 2px #062b22, 0 0 0 4px #ffffff;
@@ -343,8 +382,7 @@ h1.text-white, h2.text-white, h3.text-white, h4.text-white {
 .btn-secondary:hover {
     background-color: var(--bg-subtle);
     border-color: var(--border-strong);
-    transform: translateY(-1px);
-}
+    }
 .btn-secondary:active {
     transform: translateY(0);
 }

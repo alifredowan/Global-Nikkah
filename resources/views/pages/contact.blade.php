@@ -23,25 +23,25 @@
         </section>
 
         <section class="grid gap-5 md:grid-cols-3" aria-label="Contact options">
-            <a href="mailto:support@globalnikkah.com" class="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-emerald-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-700">
+            <a href="mailto:support@globalnikah.com" class="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-emerald-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-700">
                 <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-xl text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">✉</span>
                 <h2 class="mt-5 font-heading text-lg font-extrabold text-slate-900 dark:text-white">General support</h2>
                 <p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">Questions about registration, profiles, subscriptions, or using the platform.</p>
-                <span class="mt-5 inline-block text-xs font-extrabold text-emerald-700 group-hover:underline dark:text-emerald-400">support@globalnikkah.com</span>
+                <span class="mt-5 inline-block text-xs font-extrabold text-emerald-700 group-hover:underline dark:text-emerald-400">support@globalnikah.com</span>
             </a>
 
-            <a href="mailto:privacy@globalnikkah.com" class="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-amber-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-amber-700">
+            <a href="mailto:privacy@globalnikah.com" class="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-amber-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-amber-700">
                 <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-xl text-amber-700 dark:bg-amber-950 dark:text-amber-300">🔒</span>
                 <h2 class="mt-5 font-heading text-lg font-extrabold text-slate-900 dark:text-white">Privacy requests</h2>
                 <p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">Request data access, correction, deletion, or help with photo and account privacy.</p>
-                <span class="mt-5 inline-block text-xs font-extrabold text-amber-700 group-hover:underline dark:text-amber-400">privacy@globalnikkah.com</span>
+                <span class="mt-5 inline-block text-xs font-extrabold text-amber-700 group-hover:underline dark:text-amber-400">privacy@globalnikah.com</span>
             </a>
 
-            <a href="mailto:safety@globalnikkah.com" class="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-rose-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-rose-700">
+            <a href="mailto:safety@globalnikah.com" class="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-rose-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-rose-700">
                 <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-xl text-rose-700 dark:bg-rose-950 dark:text-rose-300">🛡</span>
                 <h2 class="mt-5 font-heading text-lg font-extrabold text-slate-900 dark:text-white">Safety concerns</h2>
                 <p class="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">Report harassment, impersonation, suspicious activity, or a violation of our code of conduct.</p>
-                <span class="mt-5 inline-block text-xs font-extrabold text-rose-700 group-hover:underline dark:text-rose-400">safety@globalnikkah.com</span>
+                <span class="mt-5 inline-block text-xs font-extrabold text-rose-700 group-hover:underline dark:text-rose-400">safety@globalnikah.com</span>
             </a>
         </section>
 

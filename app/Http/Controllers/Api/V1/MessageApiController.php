@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\User;
+use App\Models\WaliLink;
+use App\Services\MatrimonialNotificationService;
 use App\Services\MessageModerationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,7 +15,8 @@ use Illuminate\Http\Request;
 class MessageApiController extends Controller
 {
     public function __construct(
-        protected MessageModerationService $moderationService
+        protected MessageModerationService $moderationService,
+        protected MatrimonialNotificationService $notificationService
     ) {}
 
     public function conversations(Request $request): JsonResponse
@@ -82,6 +85,16 @@ class MessageApiController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Conversation is locked'], 422);
         }
 
+        $isViewOnlyChaperone = $conversation->participants->firstWhere('id', $user->id)?->pivot->role === 'wali_chaperone'
+            && WaliLink::where('wali_user_id', $user->id)
+                ->whereIn('seeker_user_id', $conversation->participants->pluck('id'))
+                ->where('permission_level', 'view_only')
+                ->exists();
+
+        if ($isViewOnlyChaperone) {
+            return response()->json(['status' => 'error', 'message' => 'Your guardian permission is set to View Only.'], 403);
+        }
+
         $scan = $this->moderationService->scan($request->body);
 
         $message = Message::create([
@@ -93,6 +106,8 @@ class MessageApiController extends Controller
         ]);
 
         $conversation->touch();
+
+        $this->notificationService->messageSent($message, $conversation, $user);
 
         return response()->json([
             'status' => 'success',

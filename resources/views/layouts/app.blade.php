@@ -52,10 +52,10 @@
         })();
     </script>
 
-    <!-- Google Fonts: Cormorant Garamond, Source Sans 3, Inter & Amiri -->
+    <!-- Google Fonts: Newsreader (headings), Figtree (body) & Amiri (Arabic) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600;700&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Figtree:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
 
     <!-- Vite Assets -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -126,13 +126,13 @@
                      x-transition:leave="transition ease-in-out duration-300 transform"
                      x-transition:leave-start="translate-x-0"
                      x-transition:leave-end="-translate-x-full"
-                     class="relative mr-16 flex-1 w-full max-w-xs bg-slate-900 border-r border-slate-800 text-slate-200 flex flex-col py-6 px-4">
+                     class="relative mr-16 flex-1 w-full max-w-xs bg-[var(--sidebar-bg)] border-r border-[var(--sidebar-border)] text-[var(--sidebar-text)] flex flex-col py-6 px-4">
                     
                     <!-- Close Button -->
                     <div class="absolute top-4 right-4">
                         <button type="button"
                                 @click="mobileSidebarOpen = false"
-                                class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 focus:outline-none">
+                                class="p-2 rounded-[var(--radius-sm)] text-[var(--sidebar-muted)] hover:text-white hover:bg-[var(--sidebar-hover)] focus:outline-none">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                             </svg>
@@ -141,12 +141,12 @@
 
                     <!-- Brand in Mobile Drawer (Clicking closes drawer) -->
                     <div @click="mobileSidebarOpen = false" class="flex items-center gap-3 px-2 mb-6 cursor-pointer select-none" title="Close Drawer">
-                        <img src="{{ asset('images/logo.png') }}" alt="Global Nikah Logo" class="w-10 h-10 rounded-xl object-cover shadow-md shadow-emerald-950/50">
+                        <img src="{{ asset('images/logo.png') }}" alt="Global Nikkah Logo" class="w-10 h-10 rounded-[var(--radius-sm)] object-cover">
                         <div>
-                            <span class="font-heading font-extrabold text-lg text-white tracking-tight flex items-center gap-1">
-                                Global<span class="text-amber-400">Nikah</span>
+                            <span class="font-serif font-semibold text-lg text-white tracking-tight flex items-center gap-1">
+                                Global<span class="text-[var(--sidebar-gold)]">Nikkah</span>
                             </span>
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 block -mt-0.5">
+                            <span class="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--sidebar-muted)] block">
                                 {{ Auth::user()->isSuperAdmin() ? 'Super Admin' : (Auth::user()->isModerator() ? 'Staff' : (Auth::user()->isWali() ? 'Guardian (Wali)' : 'Seeker')) }}
                             </span>
                         </div>
@@ -158,14 +158,14 @@
                     </nav>
 
                     <!-- Mobile User Card -->
-                    <div class="pt-4 mt-4 border-t border-slate-800">
+                    <div class="pt-4 mt-4 border-t border-[var(--sidebar-border)]">
                         <div class="flex items-center gap-3 px-2 py-2">
-                            <div class="w-9 h-9 rounded-full bg-emerald-900 border border-emerald-600 text-emerald-200 font-bold flex items-center justify-center text-sm">
+                            <div class="w-9 h-9 rounded-full bg-[var(--sidebar-bg-raised)] border border-[var(--sidebar-gold)]/40 text-[var(--sidebar-gold)] font-semibold flex items-center justify-center text-sm">
                                 {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                             </div>
                             <div class="flex-1 min-w-0">
                                 <p class="text-xs font-bold text-white truncate">{{ Auth::user()->name }}</p>
-                                <p class="text-[10px] text-emerald-400 font-medium capitalize">{{ Auth::user()->role }}</p>
+                                <p class="text-[10px] text-[var(--sidebar-muted)] font-medium capitalize">{{ Auth::user()->role }}</p>
                             </div>
                         </div>
                     </div>
@@ -175,27 +175,26 @@
             <!-- Desktop Collapsible Sidebar -->
             <aside x-show="sidebarOpen"
                    x-cloak
-                   x-transition:enter="transition-all ease-in-out duration-300"
-                   x-transition:enter-start="opacity-0 -translate-x-full"
-                   x-transition:enter-end="opacity-100 translate-x-0"
-                   x-transition:leave="transition-all ease-in-out duration-300"
-                   x-transition:leave-start="opacity-100 translate-x-0"
-                   x-transition:leave-end="opacity-0 -translate-x-full"
-                   class="hidden lg:flex lg:flex-col lg:w-64 bg-slate-900 text-slate-300 border-r border-slate-800 shrink-0 sticky top-0 h-screen z-30 transition-all duration-300">
+                   x-transition:enter="transition-opacity ease-out duration-200"
+                   x-transition:enter-start="opacity-0"
+                   x-transition:enter-end="opacity-100"
+                   x-transition:leave="transition-opacity ease-in duration-150"
+                   x-transition:leave-start="opacity-100"
+                   x-transition:leave-end="opacity-0"
+                   class="hidden lg:flex lg:flex-col lg:w-64 bg-[var(--sidebar-bg)] text-[var(--sidebar-text)] border-r border-[var(--sidebar-border)] shrink-0 sticky top-0 h-screen z-30">
                 <!-- Sidebar Header -->
-                <div class="p-4 border-b border-slate-800/80 flex items-center justify-between gap-2">
+                <div class="p-4 border-b border-[var(--sidebar-border)] flex items-center justify-between gap-2">
                     <button type="button"
                             @click="toggleSidebar()"
                             class="flex items-center gap-3 group flex-1 min-w-0 text-left cursor-pointer focus:outline-none"
                             title="Open / Close Sidebar (Global Nikkah Logo)">
-                        <img src="{{ asset('images/logo.png') }}" alt="Global Nikah Logo" class="w-10 h-10 rounded-xl object-cover shadow-lg shadow-emerald-950/50 group-hover:scale-105 transition transform">
+                        <img src="{{ asset('images/logo.png') }}" alt="Global Nikkah Logo" class="w-10 h-10 rounded-[var(--radius-sm)] object-cover">
                         <div>
-                            <div class="font-heading font-extrabold text-base text-white tracking-tight flex items-center gap-1 group-hover:text-emerald-400 transition">
-                                Global<span class="text-amber-400">Nikkah</span>
+                            <div class="font-serif font-semibold text-lg text-white tracking-tight flex items-center gap-1">
+                                Global<span class="text-[var(--sidebar-gold)]">Nikkah</span>
                             </div>
-                            <div class="flex items-center gap-1.5 mt-0.5">
-                                <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                            <div class="mt-0.5">
+                                <span class="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--sidebar-muted)]">
                                     @if(Auth::user()->isSuperAdmin())
                                         Super Admin
                                     @elseif(Auth::user()->isModerator())
@@ -217,16 +216,15 @@
                 </nav>
 
                 <!-- Sidebar Footer User Card -->
-                <div class="p-4 border-t border-slate-800/80 bg-slate-950/40">
-                    <div class="flex items-center gap-2.5 p-2.5 rounded-2xl bg-slate-800/50 border border-slate-700/60">
-                        <div class="w-8 h-8 rounded-full bg-emerald-900 border border-emerald-500 text-emerald-200 font-bold flex items-center justify-center text-xs shrink-0">
+                <div class="p-4 border-t border-[var(--sidebar-border)]">
+                    <div class="flex items-center gap-2.5 p-2.5 rounded-[var(--radius-md)] bg-[var(--sidebar-bg-raised)] border border-[var(--sidebar-border)]">
+                        <div class="w-8 h-8 rounded-full bg-[var(--sidebar-bg)] border border-[var(--sidebar-gold)]/40 text-[var(--sidebar-gold)] font-semibold flex items-center justify-center text-xs shrink-0">
                             {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                         </div>
                         <div class="min-w-0 flex-1">
                             <p class="text-xs font-bold text-white truncate">{{ Auth::user()->name }}</p>
-                            <p class="text-[10px] text-slate-400 truncate">{{ Auth::user()->email }}</p>
-                            <span class="inline-flex items-center gap-1 text-[9px] font-bold text-emerald-400 uppercase tracking-wider">
-                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            <p class="text-[10px] text-[var(--sidebar-muted)] truncate">{{ Auth::user()->email }}</p>
+                            <span class="inline-flex items-center gap-1 text-[9px] font-semibold text-[var(--sidebar-gold)] uppercase tracking-[0.12em]">
                                 {{ Auth::user()->isSuperAdmin() ? 'Super Admin' : (Auth::user()->isModerator() ? 'Staff' : (Auth::user()->isWali() ? 'Wali' : 'Seeker')) }}
                             </span>
                         </div>
@@ -244,7 +242,7 @@
                         <!-- Sidebar Toggle Button -->
                         <button type="button"
                                 @click="toggleSidebar()"
-                                class="p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--accent-primary)] hover:bg-[var(--bg-subtle)] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] cursor-pointer flex items-center justify-center shrink-0"
+                                class="p-2 rounded-[var(--radius-sm)] text-[var(--text-secondary)] hover:text-[var(--accent-primary)] hover:bg-[var(--bg-subtle)] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] cursor-pointer flex items-center justify-center shrink-0"
                                 aria-label="Toggle Sidebar Menu"
                                 title="Open / Close Sidebar (3 Dots)">
                             <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="currentColor" viewBox="0 0 24 24">
@@ -257,9 +255,9 @@
                         <!-- Brand Logo & Name -->
                         <a href="{{ route('discovery.index') }}"
                            class="flex items-center gap-2.5 cursor-pointer select-none group"
-                           title="Open / Close Sidebar (Global Nikkah Logo)">
-                            <img src="{{ asset('images/logo.png') }}" alt="Global Nikah Logo" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl object-cover shadow-xs border border-[var(--border-subtle)] group-hover:scale-105 transition transform">
-                            <span class="font-heading font-extrabold text-base tracking-tight text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition">
+                           title="Global Nikkah home">
+                            <img src="{{ asset('images/logo.png') }}" alt="Global Nikkah Logo" class="w-8 h-8 sm:w-9 sm:h-9 rounded-[var(--radius-sm)] object-cover border border-[var(--border-subtle)]">
+                            <span class="font-serif font-semibold text-lg tracking-tight text-[var(--accent-primary)] dark:text-[var(--text-primary)]">
                                 Global<span class="text-[var(--secondary-primary)]">Nikkah</span>
                             </span>
                         </a>
@@ -288,10 +286,10 @@
                     <div class="hidden xl:flex flex-1 max-w-xs mx-4">
                         <button type="button"
                                 @click="commandPaletteOpen = true"
-                                class="w-full flex items-center justify-between gap-3 px-3 py-1.5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition cursor-pointer text-xs group"
+                                class="w-full flex items-center justify-between gap-3 px-3 py-1.5 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition cursor-pointer text-xs group"
                                 title="Quick Command Palette & Search (Ctrl + K)">
                             <div class="flex items-center gap-2 min-w-0">
-                                <svg class="w-4 h-4 text-[var(--accent-primary)] shrink-0 group-hover:scale-110 transition transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-4 h-4 text-[var(--accent-primary)] shrink-0 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                                 </svg>
                                 <span class="font-medium truncate">Quick search...</span>
@@ -309,10 +307,10 @@
                 <!-- Nikah Milestone Banner if pending -->
                 @if(Auth::user()->pendingMarriage())
                     @php $pendingM = Auth::user()->pendingMarriage(); @endphp
-                    <div class="bg-gradient-to-r from-amber-500/20 via-emerald-500/15 to-amber-500/20 border-b border-amber-300 dark:border-amber-700/60 px-4 py-3 text-slate-900 dark:text-slate-100 text-xs font-semibold">
+                    <div class="bg-[var(--secondary-subtle)] border-b border-[var(--secondary-border)] px-4 py-3 text-[var(--text-primary)] text-xs font-semibold">
                         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
                             <div class="flex items-center gap-2">
-                                <span class="text-base animate-bounce">💍</span>
+                                <span class="text-base">💍</span>
                                 <span>
                                     @if(Auth::id() !== $pendingM->initiated_by_user_id)
                                         <strong>Nikah Declaration Pending:</strong> {{ $pendingM->initiator->name }} declared you have completed your Nikah!
@@ -321,7 +319,7 @@
                                     @endif
                                 </span>
                             </div>
-                            <a href="{{ route('marriages.celebration') }}" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-xs transition shrink-0">
+                            <a href="{{ route('marriages.celebration') }}" class="px-3.5 py-1.5 rounded-[var(--radius-sm)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-[var(--accent-contrast)] font-semibold text-xs shadow-xs transition shrink-0">
                                 View Milestone &rarr;
                             </a>
                         </div>
@@ -331,7 +329,7 @@
                 <!-- Flash Alerts -->
                 <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-4">
                     @if(session('success'))
-                        <div class="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 px-4 py-3 rounded-2xl text-xs font-semibold flex items-center justify-between shadow-xs mb-4">
+                        <div class="bg-[var(--accent-subtle)] border border-[var(--accent-border)] text-[var(--accent-text)] px-4 py-3 rounded-[var(--radius-md)] text-xs font-semibold flex items-center justify-between shadow-xs mb-4">
                             <div class="flex items-center gap-2">
                                 <span class="text-base">✓</span>
                                 <span>{{ session('success') }}</span>
@@ -340,7 +338,7 @@
                     @endif
 
                     @if(session('warning'))
-                        <div class="bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 px-4 py-3 rounded-2xl text-xs font-semibold flex items-center justify-between shadow-xs mb-4">
+                        <div class="bg-[var(--secondary-subtle)] border border-[var(--secondary-border)] text-[var(--secondary-text)] px-4 py-3 rounded-[var(--radius-md)] text-xs font-semibold flex items-center justify-between shadow-xs mb-4">
                             <div class="flex items-center gap-2">
                                 <span class="text-base">⚠️</span>
                                 <span>{{ session('warning') }}</span>
@@ -349,7 +347,7 @@
                     @endif
 
                     @if(session('info'))
-                        <div class="bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 text-sky-800 dark:text-sky-200 px-4 py-3 rounded-2xl text-xs font-semibold flex items-center justify-between shadow-xs mb-4">
+                        <div class="bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 text-sky-800 dark:text-sky-200 px-4 py-3 rounded-[var(--radius-md)] text-xs font-semibold flex items-center justify-between shadow-xs mb-4">
                             <div class="flex items-center gap-2">
                                 <span class="text-base">ℹ️</span>
                                 <span>{{ session('info') }}</span>
@@ -358,7 +356,7 @@
                     @endif
 
                     @if($errors->any())
-                        <div class="bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 p-4 rounded-2xl text-xs shadow-xs mb-4">
+                        <div class="bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 p-4 rounded-[var(--radius-md)] text-xs shadow-xs mb-4">
                             <p class="font-bold mb-1">Please correct the following:</p>
                             <ul class="list-disc list-inside space-y-0.5">
                                 @foreach($errors->all() as $err)
@@ -391,7 +389,7 @@
                         <!-- Brand Logo -->
                         <div class="flex items-center gap-3">
                             <a href="{{ route('landing') }}" class="flex items-center gap-2.5 group">
-                                <img src="{{ asset('images/logo.png') }}" alt="Global Nikah" class="w-9 h-9 rounded-[var(--radius-sm)] object-cover shadow-xs border border-[var(--border-subtle)] group-hover:border-[var(--secondary-primary)] transition">
+                                <img src="{{ asset('images/logo.png') }}" alt="Global Nikkah" class="w-9 h-9 rounded-[var(--radius-sm)] object-cover shadow-xs border border-[var(--border-subtle)] group-hover:border-[var(--secondary-primary)] transition">
                                 <div>
                                     <span class="font-serif text-xl font-bold tracking-tight text-[var(--accent-primary)] dark:text-[var(--text-primary)] flex items-center gap-1">
                                         Global<span class="text-[var(--secondary-primary)]">Nikkah</span>
@@ -479,7 +477,7 @@
                  x-transition:leave="transition ease-in duration-150 transform"
                  x-transition:leave-start="opacity-100 scale-100"
                  x-transition:leave-end="opacity-0 scale-95"
-                 class="relative w-full max-w-xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden z-10"
+                 class="relative w-full max-w-xl bg-[var(--bg-surface)] rounded-[var(--radius-lg)] shadow-lg border border-[var(--border-default)] overflow-hidden z-10"
                  x-data="{
                      search: '',
                      items: [
@@ -536,8 +534,8 @@
                  }">
 
                 <!-- Search Header -->
-                <div class="relative flex items-center p-4 border-b border-slate-100 dark:border-slate-800">
-                    <svg class="w-5 h-5 text-emerald-500 mr-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="relative flex items-center p-4 border-b border-[var(--border-subtle)]">
+                    <svg class="w-5 h-5 text-[var(--accent-primary)] mr-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                     </svg>
                     <input type="text"
@@ -545,10 +543,10 @@
                            x-ref="searchInput"
                            x-init="$watch('commandPaletteOpen', value => { if (value) setTimeout(() => $refs.searchInput.focus(), 100); })"
                            placeholder="Type a command, page name, or mood (e.g. 'kyc', 'emerald', 'plans')..."
-                           class="w-full bg-transparent text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none font-medium">
+                           class="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none font-medium">
                     <button type="button"
                             @click="commandPaletteOpen = false"
-                            class="text-[10px] font-mono font-bold px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">
+                            class="text-[10px] font-mono font-bold px-2 py-1 rounded-md bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition cursor-pointer">
                         ESC
                     </button>
                 </div>
@@ -558,26 +556,26 @@
                     <template x-for="item in filteredItems" :key="item.name">
                         <button type="button"
                                 @click="executeItem(item)"
-                                class="w-full flex items-center justify-between p-2.5 rounded-2xl hover:bg-emerald-50 dark:hover:bg-slate-800/80 transition text-left group cursor-pointer">
+                                class="w-full flex items-center justify-between p-2.5 rounded-[var(--radius-md)] hover:bg-[var(--accent-subtle)] transition text-left group cursor-pointer">
                             <div class="flex items-center gap-3 min-w-0">
                                 <span x-text="item.icon" class="text-lg shrink-0"></span>
                                 <div class="truncate">
-                                    <p class="text-xs font-bold text-slate-800 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition truncate" x-text="item.name"></p>
+                                    <p class="text-xs font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-text)] transition truncate" x-text="item.name"></p>
                                 </div>
                             </div>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 uppercase tracking-wider shrink-0" x-text="item.cat"></span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--bg-subtle)] text-[var(--text-muted)] uppercase tracking-wider shrink-0" x-text="item.cat"></span>
                         </button>
                     </template>
-                    <div x-show="filteredItems.length === 0" class="py-8 text-center text-xs text-slate-400">
+                    <div x-show="filteredItems.length === 0" class="py-8 text-center text-xs text-[var(--text-muted)]">
                         No results found for "<span x-text="search" class="font-bold"></span>". Try another search term.
                     </div>
                 </div>
 
                 <!-- Footer Hint -->
-                <div class="px-4 py-2.5 bg-slate-50 dark:bg-slate-950/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
+                <div class="px-4 py-2.5 bg-[var(--bg-subtle)] border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px] text-[var(--text-muted)]">
                     <span>Quick Navigation & 4 Moods</span>
                     <span class="flex items-center gap-1 font-mono text-[10px]">
-                        Use <kbd class="px-1 py-0.5 bg-white dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-700">ESC</kbd> to exit
+                        Use <kbd class="px-1 py-0.5 bg-[var(--bg-surface)] rounded border border-[var(--border-default)]">ESC</kbd> to exit
                     </span>
                 </div>
             </div>
@@ -645,7 +643,7 @@
             setTimeout(() => recentToastSignatures.delete(toastKey), 4000);
 
             const toast = document.createElement('div');
-            toast.className = 'pointer-events-auto p-4 rounded-2xl bg-white dark:bg-slate-900 border border-emerald-400 dark:border-emerald-700 shadow-2xl flex items-start gap-3 transition-all duration-300 transform translate-y-3 opacity-0';
+            toast.className = 'pointer-events-auto p-4 rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-default)] shadow-lg flex items-start gap-3 transition-all duration-300 transform opacity-0';
             
             const icon = data.icon || '🔔';
             const title = data.title || 'New Notification';
@@ -653,18 +651,18 @@
             const actionUrl = data.action_url || '';
 
             toast.innerHTML = `
-                <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg shrink-0">
+                <div class="w-9 h-9 rounded-[var(--radius-sm)] bg-[var(--accent-subtle)] text-[var(--accent-text)] flex items-center justify-center text-lg shrink-0">
                     ${icon}
                 </div>
                 <div class="flex-1 min-w-0">
                     <div class="flex items-center gap-1.5">
-                        <h4 class="font-bold text-xs text-slate-900 dark:text-white truncate">${title}</h4>
-                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                        <h4 class="font-bold text-xs text-[var(--text-primary)] truncate">${title}</h4>
+                        
                     </div>
-                    <p class="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5 leading-snug line-clamp-2">${message}</p>
-                    ${actionUrl ? `<a href="${actionUrl}" class="inline-block text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline mt-1.5">View details &rarr;</a>` : ''}
+                    <p class="text-[11px] text-[var(--text-secondary)] mt-0.5 leading-snug line-clamp-2">${message}</p>
+                    ${actionUrl ? `<a href="${actionUrl}" class="inline-block text-[11px] font-semibold text-[var(--accent-text)] hover:underline mt-1.5">View details &rarr;</a>` : ''}
                 </div>
-                <button type="button" aria-label="Close" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-bold p-1 leading-none">&times;</button>
+                <button type="button" aria-label="Close" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-bold p-1 leading-none">&times;</button>
             `;
 
             const closeBtn = toast.querySelector('button');
@@ -785,15 +783,15 @@
              x-cloak
              x-init="setTimeout(() => show = false, 5000)"
              x-transition:enter="transition ease-out duration-300"
-             x-transition:enter-start="opacity-0 -translate-y-4"
-             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
              x-transition:leave="transition ease-in duration-200"
-             x-transition:leave-start="opacity-100 translate-y-0"
-             x-transition:leave-end="opacity-0 -translate-y-4"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
              class="fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-full px-4 pointer-events-none"
              role="status"
              aria-live="polite">
-            <div class="pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-default)] shadow-xl">
+            <div class="pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 rounded-[var(--radius-sm)] bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-default)] shadow-xl">
                 <div class="flex items-center gap-2.5">
                     <span class="w-2 h-2 rounded-full bg-[var(--accent-primary)]"></span>
                     <span class="text-xs font-semibold">{{ session('status') }}</span>

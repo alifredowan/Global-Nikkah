@@ -42,10 +42,11 @@
             <label class="flex items-center gap-2 cursor-pointer font-medium text-[var(--text-primary)]">
                 <input type="checkbox"
                        class="rounded text-[var(--accent-primary)] focus:ring-[var(--accent-primary)]"
-                       onchange="const inp = this.closest('form')?.querySelector('input[name=\'cf-turnstile-response\']'); if(inp) inp.value = this.checked ? 'cf-turnstile-dummy-pass' : '';">
+                       x-on:change="$refs.fallbackToken.value = $event.target.checked ? 'cf-turnstile-dummy-pass' : ''">
                 <span>I am human</span>
             </label>
-            <input type="hidden" name="cf-turnstile-response" value="">
+            {{-- Disabled unless the fallback is shown, so it never overrides the real Turnstile token --}}
+            <input type="hidden" name="cf-turnstile-response" value="" x-ref="fallbackToken" :disabled="!fallbackVisible" disabled>
         </div>
 
         @error('cf-turnstile-response')

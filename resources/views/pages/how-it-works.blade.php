@@ -8,72 +8,30 @@
 @section('content')
 <div class="min-h-screen overflow-hidden bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100">
     <style>
-        @keyframes how-it-works-pulse {
-            0%, 100% { opacity: .45; transform: scale(.92); }
-            50% { opacity: 1; transform: scale(1.08); }
-        }
-
-        @keyframes how-it-works-travel {
-            0% { stroke-dashoffset: 72; opacity: 0; }
-            15% { opacity: 1; }
-            72% { opacity: 1; }
-            100% { stroke-dashoffset: 0; opacity: 0; }
-        }
-
-        @keyframes how-it-works-float {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-8px); }
-        }
-
-        @keyframes how-it-works-beacon {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, .28); }
-            50% { box-shadow: 0 0 0 14px rgba(52, 211, 153, 0); }
-        }
-
         @keyframes how-it-works-draw-line {
             from { stroke-dashoffset: 420; }
             to { stroke-dashoffset: 0; }
         }
 
-        .how-it-works-orbit { animation: how-it-works-pulse 3.6s ease-in-out infinite; transform-origin: center; }
-        .how-it-works-packet { stroke-dasharray: 8 64; animation: how-it-works-travel 3.4s linear infinite; }
-        .how-it-works-packet.delay-1 { animation-delay: 1.1s; }
-        .how-it-works-packet.delay-2 { animation-delay: 2.2s; }
-        .how-it-works-float { animation: how-it-works-float 5s ease-in-out infinite; }
-        .how-it-works-float.delay-1 { animation-delay: 1.2s; }
-        .how-it-works-float.delay-2 { animation-delay: 2.4s; }
-        .how-it-works-beacon { animation: how-it-works-beacon 2.8s ease-out infinite; }
+        .how-it-works-orbit { transform-origin: center; }
+        .how-it-works-packet { stroke-dasharray: 8 64; opacity: 0; }
         .how-it-works-draw-line { stroke-dasharray: 420; animation: how-it-works-draw-line 2.8s ease-out both; }
 
         .how-it-works-map-card {
             box-shadow: 0 18px 45px rgba(2, 44, 34, .28), inset 0 1px 0 rgba(255, 255, 255, .08);
-            transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;
+            transition: border-color .2s ease-out, box-shadow .2s ease-out;
         }
 
         .how-it-works-map-card:hover {
             border-color: rgba(110, 231, 183, .5);
             box-shadow: 0 24px 55px rgba(2, 44, 34, .38), inset 0 1px 0 rgba(255, 255, 255, .12);
-            transform: translateY(-5px);
         }
 
         .how-it-works-map-node {
             box-shadow: 0 0 0 1px rgba(110, 231, 183, .2), 0 0 0 14px rgba(16, 185, 129, .06), 0 22px 55px rgba(2, 44, 34, .42);
         }
 
-        .how-it-works-map-spark {
-            animation: how-it-works-map-spark 3s ease-in-out infinite;
-        }
-
-        @keyframes how-it-works-map-spark {
-            0%, 100% { transform: scale(.96) rotate(0deg); opacity: .85; }
-            50% { transform: scale(1.08) rotate(8deg); opacity: 1; }
-        }
-
         @media (prefers-reduced-motion: reduce) {
-            .how-it-works-orbit,
-            .how-it-works-packet,
-            .how-it-works-float,
-            .how-it-works-beacon,
             .how-it-works-draw-line { animation: none; }
         }
     </style>
@@ -123,7 +81,7 @@
                     Global Nikkah connects two serious seekers through a respectful, family-aware process—so a meaningful introduction can grow with clarity, safety, and Barakah.
                 </p>
                 <div class="mt-8 flex flex-wrap gap-3">
-                    <a href="{{ route('register') }}" class="rounded-xl bg-amber-400 px-5 py-3 text-sm font-extrabold text-emerald-950 shadow-xl shadow-amber-950/30 transition hover:-translate-y-0.5 hover:bg-amber-300">Start your profile &rarr;</a>
+                    <a href="{{ route('register') }}" class="rounded-xl bg-amber-400 px-5 py-3 text-sm font-extrabold text-emerald-950 shadow-xl shadow-amber-950/30 transition hover:bg-amber-300">Start your profile &rarr;</a>
                     <a href="#journey" class="rounded-xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/15">Explore the journey</a>
                 </div>
             </div>
@@ -232,7 +190,7 @@
                                             @click="activeStage = {{ $stage }}"
                                             :aria-current="activeStage === {{ $stage }} ? 'step' : false"
                                             class="group flex flex-col items-center gap-2 text-center focus:outline-none">
-                                        <span class="how-it-works-beacon relative flex h-14 w-14 items-center justify-center rounded-2xl border-4 border-slate-50 bg-white text-emerald-700 shadow-lg transition duration-300 group-hover:-translate-y-1 dark:border-slate-900 dark:bg-slate-800 dark:text-emerald-400 sm:h-16 sm:w-16"
+                                        <span class="how-it-works-beacon relative flex h-14 w-14 items-center justify-center rounded-2xl border-4 border-slate-50 bg-white text-emerald-700 shadow-lg transition duration-300 dark:border-slate-900 dark:bg-slate-800 dark:text-emerald-400 sm:h-16 sm:w-16"
                                               :class="activeStage === {{ $stage }} ? 'ring-4 ring-emerald-300/60 dark:ring-emerald-800/80' : 'opacity-70 grayscale-[.35]'">{!! $hiwIcon($item['icon'], 'h-6 w-6 sm:h-7 sm:w-7') !!}</span>
                                         <span class="text-[10px] font-extrabold uppercase tracking-wider transition sm:text-xs"
                                               :class="activeStage === {{ $stage }} ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400'">{{ $item['label'] }}</span>
@@ -280,21 +238,21 @@
             </div>
 
             <div class="mt-12 grid gap-5 md:grid-cols-3">
-                <div class="group rounded-3xl border border-emerald-200 bg-emerald-50/70 p-6 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-900/10 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+                <div class="group rounded-3xl border border-emerald-200 bg-emerald-50/70 p-6 transition hover:shadow-xl hover:shadow-emerald-900/10 dark:border-emerald-900/60 dark:bg-emerald-950/30">
                     <div class="flex items-start justify-between"><div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-lg shadow-emerald-900/20">{!! $hiwIcon('user', 'h-6 w-6') !!}</div><span class="rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">Seeker</span></div>
                     <h3 class="mt-6 font-heading text-xl font-extrabold text-slate-900 dark:text-white">Bring honest intention</h3>
                     <p class="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">Create a thoughtful profile, share your values, and approach every introduction with marriage in mind.</p>
                     <div class="mt-5 border-t border-emerald-200/70 pt-4 text-xs font-bold text-emerald-800 dark:border-emerald-800/60 dark:text-emerald-300">Profile · preferences · consent</div>
                 </div>
 
-                <div class="group rounded-3xl border border-amber-200 bg-amber-50/70 p-6 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-amber-900/10 dark:border-amber-900/60 dark:bg-amber-950/20">
+                <div class="group rounded-3xl border border-amber-200 bg-amber-50/70 p-6 transition hover:shadow-xl hover:shadow-amber-900/10 dark:border-amber-900/60 dark:bg-amber-950/20">
                     <div class="flex items-start justify-between"><div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-500 text-white shadow-lg shadow-amber-900/20">{!! $hiwIcon('shield-check', 'h-6 w-6') !!}</div><span class="rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-amber-700 dark:bg-amber-900/60 dark:text-amber-300">Wali</span></div>
                     <h3 class="mt-6 font-heading text-xl font-extrabold text-slate-900 dark:text-white">Bring family confidence</h3>
                     <p class="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">A linked guardian can oversee, approve, or participate with permissions chosen by the family.</p>
                     <div class="mt-5 border-t border-amber-200/70 pt-4 text-xs font-bold text-amber-800 dark:border-amber-800/60 dark:text-amber-300">Visibility · guidance · approval</div>
                 </div>
 
-                <div class="group rounded-3xl border border-sky-200 bg-sky-50/70 p-6 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-sky-900/10 dark:border-sky-900/60 dark:bg-sky-950/20">
+                <div class="group rounded-3xl border border-sky-200 bg-sky-50/70 p-6 transition hover:shadow-xl hover:shadow-sky-900/10 dark:border-sky-900/60 dark:bg-sky-950/20">
                     <div class="flex items-start justify-between"><div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-600 text-white shadow-lg shadow-sky-900/20">{!! $hiwIcon('scale', 'h-6 w-6') !!}</div><span class="rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-sky-700 dark:bg-sky-900/60 dark:text-sky-300">Platform</span></div>
                     <h3 class="mt-6 font-heading text-xl font-extrabold text-slate-900 dark:text-white">Bring a safer structure</h3>
                     <p class="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">Verification, compatibility signals, privacy defaults, and moderation keep the process dignified.</p>
@@ -360,7 +318,7 @@
     <section class="section--dark bg-emerald-950 py-16 text-white sm:py-20">
         <div class="mx-auto flex max-w-5xl flex-col items-center justify-between gap-8 px-4 text-center sm:px-6 lg:flex-row lg:text-left lg:px-8">
             <div><span class="text-xs font-extrabold uppercase tracking-[.2em] text-amber-300">Ready when you are</span><h2 class="mt-3 font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">Start with a sincere intention.</h2><p class="mt-3 max-w-xl text-sm leading-6 text-emerald-100/70">Your next chapter can begin with a profile that reflects who you are and the family values you want to build.</p></div>
-            <a href="{{ route('register') }}" class="shrink-0 rounded-xl bg-amber-400 px-6 py-3.5 text-sm font-extrabold text-emerald-950 shadow-xl shadow-amber-950/30 transition hover:-translate-y-0.5 hover:bg-amber-300">Create your profile &rarr;</a>
+            <a href="{{ route('register') }}" class="shrink-0 rounded-xl bg-amber-400 px-6 py-3.5 text-sm font-extrabold text-emerald-950 shadow-xl shadow-amber-950/30 transition hover:bg-amber-300">Create your profile &rarr;</a>
         </div>
     </section>
 </div>

@@ -8,11 +8,12 @@ use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\BroadcastMessage;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class InterestReceivedNotification extends Notification implements ShouldBroadcastNow
+class InterestReceivedNotification extends Notification implements ShouldBroadcastNow, ShouldQueue
 {
     use Queueable;
 

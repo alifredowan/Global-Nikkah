@@ -51,7 +51,8 @@ class ExampleTest extends TestCase
 
         $response = $this->get('/');
         $response->assertOk();
-        $response->assertSee('Khadija Testing');
+        $response->assertSee('Khadija');
+        $response->assertDontSee('Khadija Testing');
         $response->assertSee('Wali Chaperoned');
 
         // Test with wali_required = false
@@ -79,7 +80,8 @@ class ExampleTest extends TestCase
 
         $response2 = $this->get('/');
         $response2->assertOk();
-        $response2->assertSee('Yusuf Testing');
+        $response2->assertSee('Yusuf');
+        $response2->assertDontSee('Yusuf Testing');
         $response2->assertSee('Deen Verified');
     }
 }

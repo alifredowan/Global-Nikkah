@@ -24,7 +24,7 @@
                 </div>
                 <div class="flex items-center gap-2 self-start sm:self-center shrink-0">
                     <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/10 backdrop-blur-md text-emerald-200 border border-white/15">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                         System Operational
                     </span>
                 </div>

@@ -1,7 +1,7 @@
 /**
  * Design Tokens — Global Nikkah (International Edition)
  * High-contrast, scannable, accessible typography & warm architectural palette.
- * Headings: Cormorant Garamond (600-700). Body: Source Sans 3 / Inter (400-500).
+ * Headings: Newsreader (500-600). Body: Figtree (400-600).
  */
 :root {
   /* 1. Neutral Warm Linen & Stone Scale */
@@ -36,8 +36,8 @@
   --color-info-border: #bae6fd;
 
   /* 3. Typography Scale & High-Legibility Weights */
-  --font-serif: 'Cormorant Garamond', Georgia, serif;
-  --font-sans: 'Source Sans 3', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-arabic: 'Amiri', 'Noto Naskh Arabic', serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 

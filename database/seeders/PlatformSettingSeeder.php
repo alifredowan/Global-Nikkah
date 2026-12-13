@@ -32,7 +32,7 @@ class PlatformSettingSeeder extends Seeder
         PlatformSetting::set('paypal_currency', 'USD', 'string', 'payment', 'PayPal transaction currency code');
         PlatformSetting::set('paypal_webhook_id', (string) config('services.paypal.webhook_id', ''), 'string', 'payment', 'PayPal Webhook ID');
 
-        PlatformSetting::set('simulated_payment_enabled', true, 'boolean', 'payment', 'Allow Developer / Demo Mode payment option on checkout');
+        PlatformSetting::set('simulated_payment_enabled', app()->environment('local'), 'boolean', 'payment', 'Allow Developer / Demo Mode payment option on checkout');
 
         // Bot Protection (Cloudflare Turnstile CAPTCHA)
         PlatformSetting::set('turnstile_enabled', true, 'boolean', 'security', 'Activate Cloudflare Turnstile CAPTCHA on registration and login');

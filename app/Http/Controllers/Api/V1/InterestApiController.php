@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\Interest;
 use App\Models\User;
+use App\Services\MatrimonialNotificationService;
 use App\Services\QuotaService;
 use App\Services\WaliWorkflowService;
 use Illuminate\Http\JsonResponse;
@@ -14,7 +15,8 @@ class InterestApiController extends Controller
 {
     public function __construct(
         protected QuotaService $quotaService,
-        protected WaliWorkflowService $waliService
+        protected WaliWorkflowService $waliService,
+        protected MatrimonialNotificationService $notificationService
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -54,6 +56,10 @@ class InterestApiController extends Controller
         ]);
 
         $user = $request->user();
+
+        if (! $user->isSeeker()) {
+            return response()->json(['status' => 'error', 'message' => 'Only candidate accounts can send interest requests.'], 403);
+        }
 
         if ($user->id === $recipientId) {
             return response()->json(['status' => 'error', 'message' => 'Cannot send interest to yourself'], 422);
@@ -96,6 +102,10 @@ class InterestApiController extends Controller
             'message_note' => $request->input('note'),
         ]);
 
+        if ($interest->wasRecentlyCreated) {
+            $this->notificationService->interestSent($interest);
+        }
+
         return response()->json([
             'status' => 'success',
             'message' => 'Interest sent successfully',
@@ -120,11 +130,13 @@ class InterestApiController extends Controller
 
         if ($request->action === 'accept') {
             $interest->update(['status' => 'accepted', 'responded_at' => now()]);
-            $unlocked = false;
+            $conversation = null;
             if ($interest->wali_approval_status !== 'pending') {
-                $this->waliService->createOrUnlockConversation($interest);
-                $unlocked = true;
+                $conversation = $this->waliService->createOrUnlockConversation($interest);
             }
+            $unlocked = $conversation !== null;
+
+            $this->notificationService->interestResponded($interest, 'accepted', $conversation);
 
             return response()->json([
                 'status' => 'success',
@@ -134,6 +146,10 @@ class InterestApiController extends Controller
         }
 
         $interest->update(['status' => $request->action, 'responded_at' => now()]);
+
+        if ($request->action === 'decline') {
+            $this->notificationService->interestResponded($interest, 'declined');
+        }
 
         return response()->json([
             'status' => 'success',

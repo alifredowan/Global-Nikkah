@@ -5,10 +5,11 @@ namespace App\Notifications;
 use App\Models\User;
 use App\Models\WaliLink;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class WaliConnectionRequestNotification extends Notification
+class WaliConnectionRequestNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 

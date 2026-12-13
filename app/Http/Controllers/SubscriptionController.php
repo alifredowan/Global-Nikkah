@@ -13,10 +13,16 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 class SubscriptionController extends Controller
 {
+    /**
+     * @var list<string>
+     */
+    private const BILLING_CYCLES = ['one_time_marriage', 'monthly', 'annual'];
+
     public function pricing(): View|RedirectResponse
     {
         $user = Auth::user();
@@ -62,11 +68,10 @@ class SubscriptionController extends Controller
         $stripeConfigured = $stripeService->isConfigured();
         $paypalEnabled = $paypalService->isEnabled();
         $paypalConfigured = $paypalService->isConfigured();
-        $simulatedEnabled = (bool) PlatformSetting::get('simulated_payment_enabled', true);
+        $simulatedEnabled = $this->isSimulatedPaymentAllowed();
 
         if (! $planModel || $planModel->isFree()) {
-            // Also allow fallback if plan is 'premium' or 'premium_plus'
-            if (in_array($plan, ['premium', 'premium_plus'], true)) {
+            if ($this->isPurchasableLegacyPlan($plan)) {
                 $planDetails = Subscription::getPlanDetails($plan);
 
                 return view('subscription.checkout', compact('plan', 'planDetails', 'stripeEnabled', 'stripeConfigured', 'paypalEnabled', 'paypalConfigured', 'simulatedEnabled'));
@@ -140,7 +145,7 @@ class SubscriptionController extends Controller
     ): RedirectResponse {
         $request->validate([
             'plan' => ['required', 'string'],
-            'billing_cycle' => ['nullable', 'string'],
+            'billing_cycle' => ['nullable', 'string', 'in:'.implode(',', self::BILLING_CYCLES)],
             'promo_code' => ['nullable', 'string'],
             'payment_method' => ['nullable', 'string', 'in:stripe,paypal,simulated'],
         ]);
@@ -156,7 +161,7 @@ class SubscriptionController extends Controller
             ->where('is_active', true)
             ->first();
 
-        if (! $planModel && ! in_array($request->plan, ['premium', 'premium_plus'], true)) {
+        if (! $planModel && ! $this->isPurchasableLegacyPlan($request->plan)) {
             return redirect()->route('subscription.pricing')->with('error', 'Selected membership package does not exist or is inactive.');
         }
 
@@ -278,9 +283,8 @@ class SubscriptionController extends Controller
             return back()->withErrors(['payment' => 'PayPal is not currently configured.'])->withInput();
         }
 
-        // Default: Simulated Instant Card (maintains backward compatibility with tests)
-        $simulatedAllowed = (bool) PlatformSetting::get('simulated_payment_enabled', true) || app()->environment(['local', 'testing']);
-        if (! $simulatedAllowed && $paymentMethod === 'simulated') {
+        // Default: Simulated Instant Card (developer / demo mode only)
+        if (! $this->isSimulatedPaymentAllowed()) {
             return back()->withErrors(['payment' => 'Developer / demo payment mode is currently disabled by administrator.'])->withInput();
         }
 
@@ -321,32 +325,27 @@ class SubscriptionController extends Controller
 
         $session = $verification['data'];
         $metadata = $session['metadata'] ?? [];
-        $userId = $metadata['user_id'] ?? Auth::id();
-        $plan = $metadata['plan'] ?? 'premium';
-        $cycle = $metadata['billing_cycle'] ?? 'one_time_marriage';
-        $promo = $metadata['promo_code'] ?: null;
+        $user = Auth::user();
+
+        if ((int) ($metadata['user_id'] ?? 0) !== $user->id || empty($metadata['plan'])) {
+            Log::warning('Stripe success callback did not match the signed-in user.', ['session_id' => $sessionId, 'user_id' => $user->id]);
+
+            return redirect()->route('subscription.pricing')->with('error', 'This payment does not belong to your account. Please contact support if you were charged.');
+        }
+
+        $plan = $metadata['plan'];
         $amount = isset($session['amount_total']) ? ((float) $session['amount_total']) / 100 : 0.0;
 
-        $user = Auth::user() ?: User::find($userId);
-
-        if (! $user) {
-            return redirect()->route('login')->with('warning', 'Please log in to review your active subscription.');
-        }
-
-        // Check if already processed by webhook
-        $existing = Subscription::where('payment_id', $sessionId)->first();
-        if (! $existing) {
-            $subscriptionService->activateSubscription(
-                $user,
-                $plan,
-                $cycle,
-                $amount,
-                'stripe',
-                $sessionId,
-                $promo,
-                $session
-            );
-        }
+        $subscriptionService->activateSubscription(
+            $user,
+            $plan,
+            $metadata['billing_cycle'] ?? 'one_time_marriage',
+            $amount,
+            'stripe',
+            $sessionId,
+            ($metadata['promo_code'] ?? '') ?: null,
+            $session
+        );
 
         $planDetails = Subscription::getPlanDetails($plan);
 
@@ -378,37 +377,57 @@ class SubscriptionController extends Controller
             $captureData = $capture['data'];
         }
 
-        // Check if already recorded
-        $existing = Subscription::where('payment_id', $orderId)->first();
-        $user = Auth::user();
+        $purchase = $paypalService->extractPurchaseDetails($captureData);
 
-        if (! $existing && $user) {
-            // Extract purchase units custom_id
-            $purchaseUnit = $captureData['purchase_units'][0] ?? [];
-            $customId = $purchaseUnit['custom_id'] ?? null;
-            $meta = [];
-            if ($customId && str_starts_with($customId, '{')) {
-                $meta = json_decode($customId, true) ?: [];
+        // A minimal capture response omits the metadata, so fetch the full order once.
+        if (empty($purchase['meta']['plan'])) {
+            $details = $paypalService->getOrderDetails($orderId);
+            if ($details['success']) {
+                $captureData = $details['data'];
+                $purchase = $paypalService->extractPurchaseDetails($captureData);
             }
-
-            $plan = $meta['plan'] ?? 'premium';
-            $cycle = $meta['billing_cycle'] ?? 'one_time_marriage';
-            $promo = $meta['promo_code'] ?? null;
-            $amount = (float) ($purchaseUnit['amount']['value'] ?? 0.0);
-
-            $subscriptionService->activateSubscription(
-                $user,
-                $plan,
-                $cycle,
-                $amount,
-                'paypal',
-                $orderId,
-                $promo,
-                $captureData
-            );
         }
 
+        $meta = $purchase['meta'];
+        $user = Auth::user();
+
+        if ((int) ($meta['user_id'] ?? 0) !== $user->id || empty($meta['plan'])) {
+            Log::warning('PayPal success callback did not match the signed-in user.', ['order_id' => $orderId, 'user_id' => $user->id]);
+
+            return redirect()->route('subscription.pricing')->with('error', 'This payment could not be matched to your account. Please contact support if you were charged.');
+        }
+
+        $subscriptionService->activateSubscription(
+            $user,
+            $meta['plan'],
+            $meta['billing_cycle'] ?? 'one_time_marriage',
+            $purchase['amount'],
+            'paypal',
+            $orderId,
+            ($meta['promo_code'] ?? '') ?: null,
+            $captureData
+        );
+
         return redirect()->route('subscription.pricing')->with('success', 'Payment successful! Your membership has been activated via PayPal!');
+    }
+
+    /**
+     * Demo payments are only available in local/testing, or when an administrator explicitly enables them.
+     */
+    private function isSimulatedPaymentAllowed(): bool
+    {
+        return app()->environment(['local', 'testing'])
+            || (bool) PlatformSetting::get('simulated_payment_enabled', false);
+    }
+
+    /**
+     * Built-in plans stay purchasable only while no database package overrides them,
+     * so deactivating the package in the admin panel really takes it off sale.
+     */
+    private function isPurchasableLegacyPlan(string $plan): bool
+    {
+        return in_array($plan, ['premium', 'premium_plus'], true)
+            && ! SubscriptionPlan::where('slug', $plan)->exists();
     }
 
     public function cancel(SubscriptionService $subscriptionService): RedirectResponse

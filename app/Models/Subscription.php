@@ -23,6 +23,7 @@ class Subscription extends Model
         'currency',
         'payment_details',
         'amount_paid',
+        'promo_code',
     ];
 
     protected function casts(): array

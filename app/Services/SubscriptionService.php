@@ -7,6 +7,7 @@ use App\Models\DiscountCode;
 use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 class SubscriptionService
@@ -73,6 +74,9 @@ class SubscriptionService
 
     /**
      * Activate a membership subscription for the user with transaction details.
+     *
+     * Idempotent per payment id: the gateway webhook and the success redirect can both
+     * report the same payment, possibly at the same moment, and only one subscription results.
      */
     public function activateSubscription(
         User $user,
@@ -84,6 +88,35 @@ class SubscriptionService
         ?string $promoCode = null,
         ?array $paymentDetails = null
     ): Subscription {
+        if ($paymentId && ($existing = Subscription::where('payment_id', $paymentId)->first())) {
+            return $existing;
+        }
+
+        try {
+            return $this->createSubscription($user, $planSlug, $billingCycle, $amountPaid, $paymentMethod, $paymentId, $promoCode, $paymentDetails);
+        } catch (UniqueConstraintViolationException $e) {
+            $existing = $paymentId ? Subscription::where('payment_id', $paymentId)->first() : null;
+
+            if (! $existing) {
+                throw $e;
+            }
+
+            return $existing;
+        }
+    }
+
+    private function createSubscription(
+        User $user,
+        string $planSlug,
+        string $billingCycle,
+        float $amountPaid,
+        string $paymentMethod,
+        ?string $paymentId,
+        ?string $promoCode,
+        ?array $paymentDetails
+    ): Subscription {
+        $promoCode = ! empty($promoCode) ? strtoupper(trim($promoCode)) : null;
+
         return DB::transaction(function () use (
             $user,
             $planSlug,
@@ -114,6 +147,7 @@ class SubscriptionService
                 'billing_cycle' => $billingCycle,
                 'status' => 'active',
                 'amount_paid' => $amountPaid,
+                'promo_code' => $promoCode,
                 'payment_method' => $paymentMethod,
                 'payment_id' => $paymentId,
                 'currency' => 'USD',
@@ -125,8 +159,8 @@ class SubscriptionService
 
             // Increment promo code usage if applied
             $appliedPromo = null;
-            if (! empty($promoCode)) {
-                $appliedPromo = DiscountCode::where('code', strtoupper(trim($promoCode)))->first();
+            if ($promoCode) {
+                $appliedPromo = DiscountCode::where('code', $promoCode)->first();
                 if ($appliedPromo) {
                     $appliedPromo->increment('times_used');
                 }

@@ -8,13 +8,13 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Outfit:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Figtree:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css'])
 
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .font-heading { font-family: 'Outfit', sans-serif; }
+        body { font-family: 'Figtree', sans-serif; }
+        .font-heading { font-family: 'Newsreader', Georgia, serif; }
         .font-arabic { font-family: 'Amiri', serif; }
 
         @media print {
@@ -47,7 +47,7 @@
         <!-- Top Header & Bismillah -->
         <div class="text-center border-b border-emerald-900/10 pb-6 space-y-2">
             <div class="flex justify-center mb-3">
-                <img src="{{ asset('images/logo.png') }}" alt="Global Nikah Emblem" class="w-16 h-16 rounded-2xl object-cover shadow-sm border border-emerald-600/20">
+                <img src="{{ asset('images/logo.png') }}" alt="Global Nikkah Emblem" class="w-16 h-16 rounded-2xl object-cover shadow-sm border border-emerald-600/20">
             </div>
             <div class="font-arabic text-2xl sm:text-3xl text-emerald-900 tracking-wider">
                 بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ

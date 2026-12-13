@@ -49,7 +49,7 @@
                     <div class="flex items-start justify-between gap-3">
                         <div class="flex items-start gap-3.5 flex-1 min-w-0">
                             @if($candidateProfileUrl)
-                                <a href="{{ $candidateProfileUrl }}" class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-xl shrink-0 hover:scale-105 hover:ring-2 hover:ring-emerald-500/40 transition shadow-2xs cursor-pointer" title="View Candidate Profile">
+                                <a href="{{ $candidateProfileUrl }}" class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center text-xl shrink-0 hover:ring-2 hover:ring-emerald-500/40 transition shadow-2xs cursor-pointer" title="View Candidate Profile">
                                     {{ $icon }}
                                 </a>
                             @else

@@ -50,6 +50,16 @@
   /* Rosette Texture with Solid Scrim Protection */
   --pattern-faint: url("data:image/svg+xml,%3Csvg width='48' height='48' viewBox='0 0 48 48' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M24 6 L27.5 16.5 L38.5 13 L35 24 L45.5 27.5 L35 31 L38.5 42 L27.5 38.5 L24 49 L20.5 38.5 L9.5 42 L13 31 L2.5 27.5 L13 24 L9.5 13 L20.5 16.5 Z' fill='none' stroke='%230a3d31' stroke-width='0.65' stroke-opacity='0.035'/%3E%3Ccircle cx='24' cy='27.5' r='6' fill='none' stroke='%239e7232' stroke-width='0.5' stroke-opacity='0.025'/%3E%3C/svg%3E");
   --pattern-faint-size: 48px 48px;
+
+  /* App Sidebar (always a deep brand surface, in both themes) */
+  --sidebar-bg: #0b2e26;
+  --sidebar-bg-raised: #10382f;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-text: #d7e3de;
+  --sidebar-muted: #9db5ac;
+  --sidebar-hover: rgba(255, 255, 255, 0.06);
+  --sidebar-active: rgba(255, 255, 255, 0.11);
+  --sidebar-gold: #d9b56f;
 }
 
 /* Dark Mode (Midnight Emerald & Warm Ivory) */
@@ -87,6 +97,10 @@
   --secondary-border: #5a471b;
   --secondary-text: #f0d584;
   --secondary-contrast: #1c1505;
+
+  --sidebar-bg: #0b1512;
+  --sidebar-bg-raised: #111f1a;
+  --sidebar-border: rgba(255, 255, 255, 0.07);
 
   --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--accent-primary);
   --pattern-faint: url("data:image/svg+xml,%3Csvg width='48' height='48' viewBox='0 0 48 48' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M24 6 L27.5 16.5 L38.5 13 L35 24 L45.5 27.5 L35 31 L38.5 42 L27.5 38.5 L24 49 L20.5 38.5 L9.5 42 L13 31 L2.5 27.5 L13 24 L9.5 13 L20.5 16.5 Z' fill='none' stroke='%2345cda6' stroke-width='0.65' stroke-opacity='0.035'/%3E%3Ccircle cx='24' cy='27.5' r='6' fill='none' stroke='%23d4af37' stroke-width='0.5' stroke-opacity='0.03'/%3E%3C/svg%3E");

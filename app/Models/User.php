@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable implements MustVerifyEmail
@@ -348,6 +349,14 @@ class User extends Authenticatable implements MustVerifyEmail
     public function getAgeAttribute(): ?int
     {
         return $this->dob ? Carbon::parse($this->dob)->age : null;
+    }
+
+    /**
+     * First word of the member's name, for public listings that should not reveal full names.
+     */
+    public function getFirstNameAttribute(): string
+    {
+        return Str::before(trim((string) $this->name), ' ');
     }
 
     public function getPlanAttribute(): string

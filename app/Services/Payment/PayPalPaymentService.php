@@ -295,6 +295,7 @@ class PayPalPaymentService
             $response = Http::withToken($accessToken)
                 ->withHeaders([
                     'Content-Type' => 'application/json',
+                    'Prefer' => 'return=representation',
                 ])
                 ->post("{$this->baseUrl}/v2/checkout/orders/{$orderId}/capture");
 
@@ -335,6 +336,28 @@ class PayPalPaymentService
                 'error' => 'An error occurred while capturing PayPal payment.',
             ];
         }
+    }
+
+    /**
+     * Read our checkout metadata and the captured amount from a PayPal order or capture payload.
+     * PayPal places custom_id either on the purchase unit or on the capture, depending on the response.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array{meta: array<string, mixed>, amount: float}
+     */
+    public function extractPurchaseDetails(array $payload): array
+    {
+        $purchaseUnit = $payload['purchase_units'][0] ?? [];
+        $capture = $purchaseUnit['payments']['captures'][0] ?? [];
+
+        $customId = $purchaseUnit['custom_id'] ?? $capture['custom_id'] ?? $payload['custom_id'] ?? null;
+        $meta = is_string($customId) && str_starts_with($customId, '{')
+            ? (json_decode($customId, true) ?: [])
+            : [];
+
+        $amount = $capture['amount']['value'] ?? $purchaseUnit['amount']['value'] ?? $payload['amount']['value'] ?? 0.0;
+
+        return ['meta' => $meta, 'amount' => (float) $amount];
     }
 
     /**
