@@ -114,4 +114,16 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Two-Step Sign In For Staff
+    |--------------------------------------------------------------------------
+    |
+    | Admins and moderators must set up an authenticator app before they can
+    | open the site. Turn this off only on a development machine.
+    |
+    */
+
+    'staff_two_factor_required' => (bool) env('STAFF_TWO_FACTOR_REQUIRED', true),
+
 ];

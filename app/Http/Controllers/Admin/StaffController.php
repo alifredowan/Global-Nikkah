@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreStaffRequest;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Services\TwoFactorService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -129,5 +130,22 @@ class StaffController extends Controller
         AuditLog::record(Auth::id(), "staff_{$statusText}", 'User', $staff->id);
 
         return back()->with('success', "Staff account {$statusText} successfully.");
+    }
+
+    /**
+     * For a colleague who lost their phone. They set up a new one at their next sign in.
+     */
+    public function resetTwoFactor(int $id, TwoFactorService $twoFactor): RedirectResponse
+    {
+        $staff = User::whereIn('role', ['super_admin', 'admin', 'moderator'])->findOrFail($id);
+
+        if ($staff->id === Auth::id()) {
+            return back()->with('error', 'Change your own two-step sign in from your settings.');
+        }
+
+        $twoFactor->disable($staff);
+        AuditLog::record(Auth::id(), 'two_factor_reset', 'User', $staff->id);
+
+        return back()->with('success', "Two-step sign in was reset for {$staff->name}. They will set it up again when they next sign in.");
     }
 }

@@ -41,8 +41,6 @@ class User extends Authenticatable implements MustVerifyEmail
         'is_verified',
         'is_active',
         'is_incognito',
-        'two_factor_enabled',
-        'two_factor_secret',
         'deactivation_reason',
     ];
 
@@ -53,6 +51,8 @@ class User extends Authenticatable implements MustVerifyEmail
         'password',
         'remember_token',
         'two_factor_secret',
+        'two_factor_recovery_codes',
+        'two_factor_last_timestep',
         ...self::OWNER_ONLY,
     ];
 
@@ -77,6 +77,8 @@ class User extends Authenticatable implements MustVerifyEmail
             'is_active' => 'boolean',
             'is_incognito' => 'boolean',
             'two_factor_enabled' => 'boolean',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'array',
             'permissions' => 'array',
             'notification_preferences' => 'array',
             'password' => 'hashed',
@@ -357,6 +359,16 @@ class User extends Authenticatable implements MustVerifyEmail
         $permissions = $this->permissions ?? [];
 
         return in_array($permission, $permissions, true);
+    }
+
+    public function hasTwoFactorEnabled(): bool
+    {
+        return $this->two_factor_enabled && filled($this->two_factor_secret);
+    }
+
+    public function mustUseTwoFactor(): bool
+    {
+        return $this->isModerator() && config('auth.staff_two_factor_required');
     }
 
     public function isWali(): bool

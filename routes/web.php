@@ -19,6 +19,7 @@ use App\Http\Controllers\ProfileVisitorController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\WaliController;
 use Illuminate\Support\Facades\Route;
 
@@ -87,6 +88,24 @@ Route::middleware('guest')->group(function () {
 // Authenticated routes (Logout accessible to all authenticated users)
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Two-step sign in
+    Route::get('/two-factor/challenge', [TwoFactorController::class, 'challenge'])->name('two-factor.challenge');
+    Route::post('/two-factor/challenge', [TwoFactorController::class, 'verify'])
+        ->middleware('throttle:10,1')
+        ->name('two-factor.verify');
+    Route::middleware('moderator')->group(function () {
+        Route::get('/two-factor', [TwoFactorController::class, 'show'])->name('two-factor.show');
+        Route::post('/two-factor', [TwoFactorController::class, 'enable'])
+            ->middleware('throttle:10,1')
+            ->name('two-factor.enable');
+        Route::post('/two-factor/recovery-codes', [TwoFactorController::class, 'regenerateRecoveryCodes'])
+            ->middleware('throttle:5,10')
+            ->name('two-factor.recovery-codes');
+        Route::post('/two-factor/disable', [TwoFactorController::class, 'disable'])
+            ->middleware('throttle:5,10')
+            ->name('two-factor.disable');
+    });
 });
 
 // Authenticated & Email Verified Protected Routes (FR-4.1)
@@ -287,6 +306,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/staff/{id}/toggle-status', [AdminController::class, 'toggleStaffStatus'])
                 ->middleware('throttle:30,1')
                 ->name('staff.toggle-status');
+            Route::post('/staff/{id}/reset-two-factor', [AdminController::class, 'resetStaffTwoFactor'])
+                ->middleware('throttle:10,10')
+                ->name('staff.reset-two-factor');
 
             // Compliance & Cookie Consent Management
             Route::get('/compliance', [AdminController::class, 'compliance'])->name('compliance');

@@ -165,6 +165,14 @@ class AuthController extends Controller
             ], 403);
         }
 
+        // Tokens skip the sign in code, so accounts that need one use the website.
+        if ($user->hasTwoFactorEnabled() || $user->mustUseTwoFactor()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'This account uses two-step sign in. Please sign in on the website.',
+            ], 403);
+        }
+
         $token = $user->createToken('auth-token')->plainTextToken;
 
         return response()->json([

@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\EnsureHasAdminPermission;
+use App\Http\Middleware\EnsureTwoFactorConfirmed;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\EnsureUserIsModerator;
 use App\Http\Middleware\EnsureUserIsSuperAdmin;
@@ -30,7 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(AddSecurityHeaders::class);
         // Signs every other browser out once the password changes.
         $middleware->authenticateSessions();
-        $middleware->appendToGroup('web', EnsureUserIsActive::class);
+        $middleware->appendToGroup('web', [EnsureUserIsActive::class, EnsureTwoFactorConfirmed::class]);
 
         $middleware->validateCsrfTokens(except: [
             'webhook/*',

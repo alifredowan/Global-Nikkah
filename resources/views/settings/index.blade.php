@@ -329,6 +329,16 @@
                             </button>
                         </div>
                     </form>
+
+                    @if($user->isModerator())
+                        <div class="mt-6 flex items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-5">
+                            <div>
+                                <h3 class="text-sm font-semibold text-[var(--text-primary)]">Two-step sign in</h3>
+                                <p class="mt-0.5 text-xs leading-relaxed text-[var(--text-muted)]">{{ $user->hasTwoFactorEnabled() ? 'On. You need a code from your phone each time you sign in.' : 'Not set up. A password alone opens this account.' }}</p>
+                            </div>
+                            <a href="{{ route('two-factor.show') }}" class="btn-secondary h-10 shrink-0 px-4 text-xs font-semibold">{{ $user->hasTwoFactorEnabled() ? 'Manage' : 'Set up' }}</a>
+                        </div>
+                    @endif
                 </div>
             </div>
 

@@ -23,6 +23,7 @@ use App\Models\VerificationRequest;
 use App\Services\Payment\PayPalPaymentService;
 use App\Services\Payment\StripePaymentService;
 use App\Services\TurnstileService;
+use App\Services\TwoFactorService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -164,6 +165,11 @@ class AdminController extends Controller
     public function updateStaffPermissions(Request $request, int $id): RedirectResponse
     {
         return app(StaffController::class)->updatePermissions($request, $id);
+    }
+
+    public function resetStaffTwoFactor(int $id): RedirectResponse
+    {
+        return app(StaffController::class)->resetTwoFactor($id, app(TwoFactorService::class));
     }
 
     public function toggleStaffStatus(int $id): RedirectResponse

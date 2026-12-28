@@ -112,8 +112,10 @@
                                             <span class="w-2 h-2 rounded-full bg-slate-300 dark:bg-slate-600"></span> Suspended
                                         </span>
                                     @endif
+                                    <span class="mt-1 block whitespace-nowrap text-xs text-slate-500 dark:text-slate-400">2-step {{ $staff->hasTwoFactorEnabled() ? 'on' : 'not set up' }}</span>
                                 </td>
                                 <td class="py-4 px-6 text-right space-x-2">
+                                    <div class="flex flex-wrap justify-end gap-2">
                                     @if(!$staff->isSuperAdmin() || Auth::id() === $staff->id)
                                         <button type="button"
                                                 @click="editUser = {
@@ -127,6 +129,16 @@
                                         </button>
                                     @endif
 
+                                    @if($staff->id !== Auth::id() && $staff->hasTwoFactorEnabled())
+                                        <form action="{{ route('admin.staff.reset-two-factor', $staff->id) }}" method="POST" class="inline-block"
+                                              onsubmit="return confirm('Reset two-step sign in for this staff member? Only do this after you have confirmed it is really them asking.');">
+                                            @csrf
+                                            <button type="submit" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold text-xs transition">
+                                                Reset 2-step
+                                            </button>
+                                        </form>
+                                    @endif
+
                                     @if($staff->id !== Auth::id())
                                         <form action="{{ route('admin.staff.toggle-status', $staff->id) }}" method="POST" class="inline-block"
                                               onsubmit="return confirm('Are you sure you want to {{ $staff->is_active ? 'deactivate' : 'activate' }} this staff member?');">
@@ -137,6 +149,7 @@
                                             </button>
                                         </form>
                                     @endif
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach
