@@ -207,6 +207,7 @@
                         <input type="file" name="selfie" accept="image/*"
                                class="w-full h-11 p-2 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-xs text-[var(--text-secondary)]">
                     </div>
+                    <p class="text-sm text-[var(--text-secondary)] sm:col-span-3">Only our moderators can open these files. We delete them {{ \App\Services\VerificationDocumentService::RETENTION_DAYS }} days after the review.</p>
                     <div class="sm:col-span-3 flex justify-end pt-2">
                         <button type="submit" class="btn-primary text-xs font-bold py-2.5 px-6">
                             <span>Submit documents for review</span>
@@ -214,7 +215,7 @@
                     </div>
                 </form>
             @else
-                <p class="text-xs text-[var(--text-secondary)]">Your identity documents have been checked and verified by moderation staff.</p>
+                <p class="text-xs text-[var(--text-secondary)]">Your identity documents have been checked and verified by moderation staff. We delete the files {{ \App\Services\VerificationDocumentService::RETENTION_DAYS }} days after the review, and you keep your badge.</p>
             @endif
         </div>
 

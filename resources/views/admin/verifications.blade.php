@@ -9,9 +9,13 @@
         <div class="flex items-center justify-between">
             <div>
                 <h1 class="text-3xl sm:text-4xl font-semibold text-slate-900 dark:text-white font-heading">Identity & KYC Verification Queue</h1>
-                <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Review national IDs, passports, and verify matrimonial candidates.</p>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Review national IDs, passports, and verify matrimonial candidates. Files are deleted {{ \App\Services\VerificationDocumentService::RETENTION_DAYS }} days after review.</p>
             </div>
         </div>
+
+        @if($overdueDocuments > 0)
+            <p role="alert" class="rounded-[var(--radius-lg)] border border-[var(--color-danger-border)] bg-[var(--color-danger-bg)] p-4 text-sm text-[var(--color-danger)]">{{ $overdueDocuments }} {{ $overdueDocuments === 1 ? 'review has' : 'reviews have' }} files that should already be deleted. The daily clean-up is not running. Ask your developer to check the server's scheduled tasks.</p>
+        @endif
 
         <div class="bg-white dark:bg-slate-900 rounded-[var(--radius-lg)] border border-slate-200 dark:border-slate-800 overflow-x-auto">
             <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">
@@ -34,9 +38,13 @@
                             <td class="p-4 capitalize font-semibold text-slate-800 dark:text-slate-200">
                                 {{ str_replace('_', ' ', $v->document_type) }}
                                 <div class="mt-1 flex gap-2 text-xs normal-case">
-                                    <a href="{{ route('admin.verifications.documents', [$v->id, 'document']) }}" class="text-blue-600 dark:text-blue-400 hover:underline">Download ID</a>
-                                    @if($v->selfie_path)
-                                        <a href="{{ route('admin.verifications.documents', [$v->id, 'selfie']) }}" class="text-blue-600 dark:text-blue-400 hover:underline">Download selfie</a>
+                                    @if($v->documents_deleted_at)
+                                        <span class="text-slate-500 dark:text-slate-400">Files deleted {{ $v->documents_deleted_at->format('d/m/Y') }}</span>
+                                    @else
+                                        <a href="{{ route('admin.verifications.documents', [$v->id, 'document']) }}" class="text-blue-600 dark:text-blue-400 hover:underline">Download ID</a>
+                                        @if($v->selfie_path)
+                                            <a href="{{ route('admin.verifications.documents', [$v->id, 'selfie']) }}" class="text-blue-600 dark:text-blue-400 hover:underline">Download selfie</a>
+                                        @endif
                                     @endif
                                 </div>
                             </td>

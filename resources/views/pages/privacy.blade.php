@@ -148,7 +148,7 @@
                     </h2>
                 </div>
                 <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed pl-10">
-                    To eliminate fake accounts, scammers, and casual daters, our trained human compliance moderators review government-issued ID documents. Identity documents are stored with AES-256 encryption in secure non-public storage and are never revealed or shared with other seekers.
+                    To eliminate fake accounts, scammers, and casual daters, our trained human compliance moderators review government-issued ID documents. Identity documents are stored with AES-256 encryption in secure non-public storage and are never revealed or shared with other seekers. We delete the document and any selfie {{ \App\Services\VerificationDocumentService::RETENTION_DAYS }} days after the review. We keep only the decision, who made it and when.
                 </p>
             </section>
 

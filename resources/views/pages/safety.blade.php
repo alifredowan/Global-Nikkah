@@ -88,6 +88,7 @@
                     <li>Keep chat closed until an interest is accepted.</li>
                     <li>Hide phone numbers, emails and social handles that we detect in messages.</li>
                     <li>Give the “ID verified” badge only after a moderator has approved an identity document.</li>
+                    <li>Delete your identity document {{ \App\Services\VerificationDocumentService::RETENTION_DAYS }} days after it is reviewed.</li>
                 </ul>
             </div>
             <div class="rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--bg-surface)] p-7">

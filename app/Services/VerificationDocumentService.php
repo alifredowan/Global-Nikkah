@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\AuditLog;
+use App\Models\VerificationRequest;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Crypt;
@@ -14,6 +16,11 @@ use RuntimeException;
  */
 class VerificationDocumentService
 {
+    /**
+     * How long documents are kept after a moderator has reviewed them.
+     */
+    public const RETENTION_DAYS = 30;
+
     private const DISK = 'local';
 
     public function store(UploadedFile $file): string
@@ -62,6 +69,31 @@ class VerificationDocumentService
         }
 
         return true;
+    }
+
+    /**
+     * Delete the files of a reviewed request for good. The decision, reviewer and dates stay on record.
+     */
+    public function deleteFor(VerificationRequest $request): void
+    {
+        foreach (array_filter([$request->document_path, $request->selfie_path]) as $path) {
+            Storage::disk(self::DISK)->delete($path);
+
+            // The path is only forgotten once the file is really gone.
+            if (Storage::disk(self::DISK)->exists($path)) {
+                throw new RuntimeException("The files of verification request {$request->id} could not be deleted.");
+            }
+        }
+
+        $request->update([
+            'document_path' => null,
+            'selfie_path' => null,
+            'documents_deleted_at' => now(),
+        ]);
+
+        AuditLog::record(null, 'verification_documents_deleted', 'VerificationRequest', $request->id, [
+            'member_id' => $request->user_id,
+        ]);
     }
 
     private function looksEncrypted(string $stored): bool

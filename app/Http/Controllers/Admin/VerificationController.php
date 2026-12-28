@@ -20,7 +20,10 @@ class VerificationController extends Controller
             ->latest()
             ->paginate(15);
 
-        return view('admin.verifications', compact('verifications'));
+        // Two days late means the daily clean-up is not running.
+        $overdueDocuments = VerificationRequest::query()->documentsDueForDeletion(extraDays: 2)->count();
+
+        return view('admin.verifications', compact('verifications', 'overdueDocuments'));
     }
 
     public function downloadDocument(VerificationDocumentService $documents, int $id, string $type): Response
