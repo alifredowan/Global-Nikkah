@@ -214,6 +214,7 @@
                                               rows="3"
                                               placeholder="A brief introduction to your character, religious practice, and expectations..."
                                               class="w-full p-3.5 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-canvas)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--brand-primary)]">{{ old('bio', $profile?->bio) }}</textarea>
+                                    <p class="mt-1 text-xs text-[var(--text-muted)]">Leave out phone numbers, emails and social accounts.</p>
                                 </div>
                             </div>
                         @endif

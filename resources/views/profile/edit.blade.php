@@ -180,7 +180,7 @@
                               class="field-input"
                               placeholder="Write a few sincere sentences about your character, daily habits, and what kind of household you hope to build together...">{{ old('bio', $profile->bio) }}</textarea>
                     <p class="text-[11px] text-[var(--text-muted)] mt-1">
-                        Concrete, honest details help far more than generic statements.
+                        Concrete, honest details help far more than generic statements. Leave out phone numbers, emails and social accounts.
                     </p>
                 </div>
             </div>

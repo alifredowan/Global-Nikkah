@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\PlatformSetting;
 use App\Models\Profile;
 use App\Models\User;
+use App\Rules\NoContactDetails;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -47,7 +48,7 @@ class SettingsController extends Controller
         $user = Auth::user();
 
         $rules = [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255', new NoContactDetails],
             'email' => [
                 'required',
                 'string',
@@ -79,9 +80,9 @@ class SettingsController extends Controller
                 }
             }];
             $rules['marital_status'] = ['nullable', 'string', 'in:never_married,divorced,widowed,annulled'];
-            $rules['bio'] = ['nullable', 'string', 'max:1000'];
-            $rules['city'] = ['nullable', 'string', 'max:100'];
-            $rules['country'] = ['nullable', 'string', 'max:100'];
+            $rules['bio'] = ['nullable', 'string', 'max:1000', new NoContactDetails];
+            $rules['city'] = ['nullable', 'string', 'max:100', new NoContactDetails];
+            $rules['country'] = ['nullable', 'string', 'max:100', new NoContactDetails];
         }
 
         if (strtolower(trim((string) $request->input('email'))) !== $user->email) {

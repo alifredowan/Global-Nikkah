@@ -79,7 +79,7 @@ class MessageModerationService
     /**
      * Scan a chat message, also catching a phone number split over several messages in a row.
      *
-     * @return array{is_safe: bool, is_flagged: bool, flag_reason: ?string, sanitized_body: string}
+     * @return array{is_safe: bool, is_flagged: bool, flag_reason: ?string, sanitized_body: string, found: array<int, string>}
      */
     public function scanMessage(string $body, Conversation $conversation, User $sender): array
     {
@@ -100,35 +100,42 @@ class MessageModerationService
      * Scan text for contact details or inappropriate content.
      *
      * @param  array<int, string>  $previousBodies  The sender's messages just before this one, newest first.
-     * @return array{is_safe: bool, is_flagged: bool, flag_reason: ?string, sanitized_body: string}
+     * @return array{is_safe: bool, is_flagged: bool, flag_reason: ?string, sanitized_body: string, found: array<int, string>}
      */
     public function scan(string $body, array $previousBodies = []): array
     {
         // Invisible characters have no use in a message except to break up a word.
         $text = preg_replace('/[\x{200B}\x{2060}\x{FEFF}\x{00AD}]/u', '', mb_scrub($body));
         $reasons = [];
+        $found = [];
 
-        $text = $this->hide(self::EMAIL_PATTERNS, '[Contact Info Hidden]', $text, 'Email address sharing detected', $reasons);
-        $text = $this->hide([self::LINK_PATTERN], '[External Handle Hidden]', $text, 'Social media sharing detected', $reasons);
-        $text = $this->hidePhoneNumbers($text, $previousBodies, $reasons);
-        $text = $this->hide($this->socialPatterns(), '[External Handle Hidden]', $text, 'Social media sharing detected', $reasons);
-        $text = $this->hide($this->indecentPatterns(), '[Content Blocked]', $text, 'Inappropriate content', $reasons);
+        $text = $this->hide(self::EMAIL_PATTERNS, '[Contact Info Hidden]', $text, 'Email address sharing detected', $reasons, $found);
+        $text = $this->hide([self::LINK_PATTERN], '[External Handle Hidden]', $text, 'Social media sharing detected', $reasons, $found);
+        $text = $this->hidePhoneNumbers($text, $previousBodies, $reasons, $found);
+        $text = $this->hide($this->socialPatterns(), '[External Handle Hidden]', $text, 'Social media sharing detected', $reasons, $found);
+        $text = $this->hide($this->indecentPatterns(), '[Content Blocked]', $text, 'Inappropriate content', $reasons, $found);
 
         return [
             'is_safe' => $reasons === [],
             'is_flagged' => $reasons !== [],
             'flag_reason' => $reasons === [] ? null : implode(' & ', array_unique($reasons)),
             'sanitized_body' => $text,
+            'found' => $found,
         ];
     }
 
     /**
      * @param  array<int, string>  $patterns
      * @param  array<int, string>  $reasons
+     * @param  array<int, string>  $found
      */
-    private function hide(array $patterns, string $placeholder, string $text, string $reason, array &$reasons): string
+    private function hide(array $patterns, string $placeholder, string $text, string $reason, array &$reasons, array &$found): string
     {
-        $hidden = preg_replace($patterns, $placeholder, $text, -1, $count);
+        $hidden = preg_replace_callback($patterns, function (array $match) use ($placeholder, &$found): string {
+            $found[] = trim($match[0]);
+
+            return $placeholder;
+        }, $text, -1, $count);
 
         if ($hidden === null || $count === 0) {
             return $text;
@@ -180,8 +187,9 @@ class MessageModerationService
     /**
      * @param  array<int, string>  $previousBodies
      * @param  array<int, string>  $reasons
+     * @param  array<int, string>  $found
      */
-    private function hidePhoneNumbers(string $text, array $previousBodies, array &$reasons): string
+    private function hidePhoneNumbers(string $text, array $previousBodies, array &$reasons, array &$found): string
     {
         $reason = 'Phone number sharing detected';
 
@@ -203,7 +211,9 @@ class MessageModerationService
                 $start--;
             }
 
-            $text = substr($text, 0, $start).self::PHONE_PLACEHOLDER.substr($text, $run[array_key_last($run)]['end']);
+            $end = $run[array_key_last($run)]['end'];
+            $found[] = substr($text, $start, $end - $start);
+            $text = substr($text, 0, $start).self::PHONE_PLACEHOLDER.substr($text, $end);
         }
 
         return $text;

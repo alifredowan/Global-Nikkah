@@ -117,4 +117,30 @@ class ContactSharingFilterTest extends TestCase
         $this->postJson('/api/v1/interests/'.$this->createSeeker('female')->id)->assertCreated()->assertJsonPath('data.message_note', null);
         $this->assertSame(0, Message::count());
     }
+
+    public function test_profile_text_cannot_hold_contact_details(): void
+    {
+        $this->groom->profile->update(['bio' => 'I love reading.']);
+        $this->actingAs($this->groom);
+
+        $this->post(route('profile.update'), ['bio' => 'Call me on ০১৭১২৩৪৫৬৭৮'])
+            ->assertSessionHasErrors(['bio' => 'Please remove “০১৭১২৩৪৫৬৭৮” from your bio. Phone numbers, emails and social accounts can only be shared once your families agree.']);
+        $this->post(route('profile.update'), ['bio' => 'Salam', 'profession' => 'Teacher, fb id: zayd.khan'])->assertSessionHasErrors('profession');
+        $this->assertSame('I love reading.', $this->groom->profile->fresh()->bio);
+
+        $bio = 'Religious, from a big family, right in Dhaka. Born 12/05/1998, I pray 5 times and studied 2015-2019.';
+        $this->post(route('profile.update'), ['bio' => $bio, 'profession' => 'Engineer at Facebook'])->assertSessionHasNoErrors();
+        $this->assertSame($bio, $this->groom->profile->fresh()->bio);
+    }
+
+    public function test_settings_page_applies_the_same_rule_to_name_and_bio(): void
+    {
+        $details = ['name' => $this->groom->name, 'email' => $this->groom->email, 'phone' => '01712345678'];
+        $this->actingAs($this->groom);
+
+        $this->post(route('settings.profile.update'), ['bio' => 'zayd at gmail dot com'] + $details)->assertSessionHasErrors('bio');
+        $this->post(route('settings.profile.update'), ['name' => 'Zayd 01712345678'] + $details)->assertSessionHasErrors('name');
+        $this->post(route('settings.profile.update'), ['bio' => 'I value honesty.'] + $details)->assertSessionHasNoErrors();
+        $this->assertSame('I value honesty.', $this->groom->profile->fresh()->bio);
+    }
 }

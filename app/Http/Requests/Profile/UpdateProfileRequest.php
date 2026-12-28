@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Profile;
 
+use App\Rules\NoContactDetails;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -25,15 +26,15 @@ class UpdateProfileRequest extends FormRequest
     {
         return [
             'height_cm' => ['nullable', 'integer', 'min:120', 'max:230'],
-            'education_level' => ['nullable', 'string', 'max:100'],
-            'profession' => ['nullable', 'string', 'max:100'],
-            'employment_type' => ['nullable', 'string', 'max:50'],
-            'city' => ['nullable', 'string', 'max:100'],
-            'state' => ['nullable', 'string', 'max:100'],
-            'country' => ['nullable', 'string', 'max:100'],
-            'mother_tongue' => ['nullable', 'string', 'max:50'],
-            'citizenship' => ['nullable', 'string', 'max:100'],
-            'bio' => ['nullable', 'string', 'max:2000'],
+            'education_level' => ['nullable', 'string', 'max:100', new NoContactDetails],
+            'profession' => ['nullable', 'string', 'max:100', new NoContactDetails],
+            'employment_type' => ['nullable', 'string', 'max:50', new NoContactDetails],
+            'city' => ['nullable', 'string', 'max:100', new NoContactDetails],
+            'state' => ['nullable', 'string', 'max:100', new NoContactDetails],
+            'country' => ['nullable', 'string', 'max:100', new NoContactDetails],
+            'mother_tongue' => ['nullable', 'string', 'max:50', new NoContactDetails],
+            'citizenship' => ['nullable', 'string', 'max:100', new NoContactDetails],
+            'bio' => ['nullable', 'string', 'max:2000', new NoContactDetails],
 
             // Religious fields
             'sect_madhhab' => ['nullable', 'string', 'in:Sunni - Hanafi,Sunni - Shafi\'i,Sunni - Maliki,Sunni - Hanbali,Shia - Jafari,Muslim (Unspecified)'],
@@ -43,21 +44,21 @@ class UpdateProfileRequest extends FormRequest
             'quran_knowledge' => ['nullable', 'string', 'in:hafiz,fluent_reciter,basic_reader,learning'],
             'mosque_attendance' => ['nullable', 'string', 'in:daily,weekly_jummah,occasional'],
             'halal_dietary_adherence' => ['nullable', 'string', 'in:strictly_halal,halal_meat_only,flexible'],
-            'polygamy_opinion' => ['nullable', 'string', 'max:50'],
+            'polygamy_opinion' => ['nullable', 'string', 'max:50', new NoContactDetails],
             'desired_family_structure' => ['nullable', 'string', 'in:independent,joint_family'],
 
             // Family fields
-            'parents_status' => ['nullable', 'string', 'max:100'],
-            'parents_occupation' => ['nullable', 'string', 'max:100'],
+            'parents_status' => ['nullable', 'string', 'max:100', new NoContactDetails],
+            'parents_occupation' => ['nullable', 'string', 'max:100', new NoContactDetails],
             'siblings_count' => ['nullable', 'integer', 'min:0', 'max:20'],
             'family_religiosity' => ['nullable', 'string', 'in:very_practicing,moderate,traditional'],
 
             // Partner preferences
             'pref_age_min' => ['nullable', 'integer', 'min:18', 'max:80', Rule::when($this->filled('pref_age_max'), 'lte:pref_age_max')],
             'pref_age_max' => ['nullable', 'integer', 'min:18', 'max:80'],
-            'pref_sect' => ['nullable', 'string', 'max:100'],
-            'pref_location' => ['nullable', 'string', 'max:100'],
-            'pref_education' => ['nullable', 'string', 'max:100'],
+            'pref_sect' => ['nullable', 'string', 'max:100', new NoContactDetails],
+            'pref_location' => ['nullable', 'string', 'max:100', new NoContactDetails],
+            'pref_education' => ['nullable', 'string', 'max:100', new NoContactDetails],
 
             // Privacy & Wali
             'wali_required' => ['nullable', 'boolean'],

@@ -191,6 +191,7 @@ class MessageModerationTest extends TestCase
 
         $this->assertSame('Email address sharing detected & Phone number sharing detected & Social media sharing detected', $result['flag_reason']);
         $this->assertSame('[External Handle Hidden] [Phone Number Hidden] or [Contact Info Hidden]', $result['sanitized_body']);
+        $this->assertSame(['zayd@example.com', '01712345678', 'whatsapp'], $result['found']);
     }
 
     public function test_it_catches_a_number_split_over_messages(): void
