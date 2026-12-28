@@ -192,4 +192,13 @@ class RegistrationValidationTest extends TestCase
             'terms' => '1',
         ], $overrides);
     }
+
+    public function test_date_of_birth_field_offers_a_calendar(): void
+    {
+        $this->get(route('register'))
+            ->assertOk()
+            ->assertSee('datePicker({ minAge: 18, maxAge: 100', false)
+            ->assertSee('aria-label="Choose your date of birth"', false)
+            ->assertSee('aria-label="Open calendar"', false);
+    }
 }

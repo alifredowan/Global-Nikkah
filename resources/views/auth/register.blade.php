@@ -100,9 +100,11 @@
                 </x-form.field>
 
                 <x-form.field name="dob" label="Date of birth" hint="You must be 18 or older.">
-                    <input type="text" id="dob" name="dob" x-model="dob" value="{{ $oldText('dob') }}" required inputmode="numeric" maxlength="10" autocomplete="bday"
-                           @input="formatBirthDate($event)" @blur="dob && check('dob')" :aria-invalid="Boolean(errors.dob)" aria-describedby="dob-error"
-                           class="field-input" placeholder="dd/mm/yyyy">
+                    <x-form.date-picker label="Choose your date of birth" x-model="dob">
+                        <input type="text" id="dob" name="dob" x-model="dob" value="{{ $oldText('dob') }}" required inputmode="numeric" :inputmode="touch ? 'none' : 'numeric'" maxlength="10" autocomplete="off"
+                               @input="formatBirthDate($event)" @blur="dob && ! open && check('dob')" :aria-invalid="Boolean(errors.dob)" aria-describedby="dob-error"
+                               class="field-input pr-12" placeholder="dd/mm/yyyy">
+                    </x-form.date-picker>
                 </x-form.field>
             </div>
 

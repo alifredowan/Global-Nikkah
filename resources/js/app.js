@@ -1,9 +1,11 @@
 import Alpine from 'alpinejs';
 import { loginForm, registerForm } from './auth-forms';
+import { datePicker } from './date-picker';
 
 window.Alpine = Alpine;
 Alpine.data('loginForm', loginForm);
 Alpine.data('registerForm', registerForm);
+Alpine.data('datePicker', datePicker);
 Alpine.start();
 
 /**
