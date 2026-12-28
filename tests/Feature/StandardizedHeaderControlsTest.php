@@ -55,6 +55,17 @@ class StandardizedHeaderControlsTest extends TestCase
         ], $attributes));
     }
 
+    public function test_account_menu_does_not_take_focus_on_outside_clicks(): void
+    {
+        $response = $this->actingAs($this->createSeeker())->get(route('discovery.index'));
+
+        $response->assertOk()
+            ->assertSee('if (!this.open && !this.mobileOpen) return;', false)
+            ->assertSee('if (returnFocus && this.$refs.avatarButton)', false)
+            ->assertSee('@click.outside="closeMenu()"', false)
+            ->assertSee('@keydown.escape.window="closeMenu(true)"', false);
+    }
+
     public function test_guest_header_renders_standardized_layout(): void
     {
         $response = $this->get(route('landing'));

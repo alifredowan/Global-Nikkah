@@ -434,4 +434,17 @@ class InterestNotificationAndReverbTest extends TestCase
         $interestsPage->assertSee('View Profile');
         $interestsPage->assertSee(route('discovery.show', $sender->id));
     }
+
+    public function test_reverb_allowed_origins_are_hosts_that_match_the_site(): void
+    {
+        $origins = config('reverb.apps.apps.0.allowed_origins');
+
+        $this->assertNotEmpty($origins);
+
+        foreach ($origins as $origin) {
+            $this->assertStringNotContainsString('://', $origin);
+        }
+
+        $this->assertContains(parse_url(config('app.url'), PHP_URL_HOST), $origins);
+    }
 }

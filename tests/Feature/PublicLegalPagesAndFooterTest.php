@@ -124,6 +124,8 @@ class PublicLegalPagesAndFooterTest extends TestCase
         $this->get(route('contact'))
             ->assertSee('Begin with bismillah.')
             ->assertSee(route('register', ['role' => 'wali']))
+            ->assertSeeInOrder(['Explore', 'By country and city', 'Pricing', 'Help', 'Staying safe', 'About us'])
+            ->assertDontSee('Prays five times a day')
             ->assertDontSee($celebration);
 
         $this->get(route('login'))->assertDontSee('Begin with bismillah.');
@@ -131,7 +133,7 @@ class PublicLegalPagesAndFooterTest extends TestCase
         $this->actingAs($wali)->get(route('contact'))
             ->assertSee('Requests to review')
             ->assertDontSee('Begin with bismillah.')
-            ->assertDontSee('Your search');
+            ->assertDontSee('Explore');
     }
 
     public function test_landing_page_hides_member_counts_while_the_community_is_small(): void

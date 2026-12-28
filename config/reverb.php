@@ -82,8 +82,9 @@ return [
                     'scheme' => env('REVERB_SCHEME', 'https'),
                     'useTLS' => env('REVERB_SCHEME', 'https') === 'https',
                 ],
+                // Reverb compares only the host of the browser's origin, so full URLs are reduced to their host.
                 'allowed_origins' => array_values(array_filter(array_map(
-                    'trim',
+                    fn (string $origin): string => parse_url(trim($origin), PHP_URL_HOST) ?: trim($origin),
                     explode(',', (string) env('REVERB_ALLOWED_ORIGINS', env('APP_URL', 'http://localhost:8000')))
                 ))),
                 'ping_interval' => env('REVERB_APP_PING_INTERVAL', 60),

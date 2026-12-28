@@ -41,17 +41,18 @@
              this.focusedIndex = index;
              items[index].focus();
          },
-         closeMenu() {
+         closeMenu(returnFocus = false) {
+             if (!this.open && !this.mobileOpen) return;
              this.open = false;
              this.mobileOpen = false;
              this.focusedIndex = -1;
-             if (this.$refs.avatarButton) {
+             if (returnFocus && this.$refs.avatarButton) {
                  this.$refs.avatarButton.focus();
              }
          }
      }"
      @click.outside="closeMenu()"
-     @keydown.escape.window="closeMenu()">
+     @keydown.escape.window="closeMenu(true)">
 
     {{-- Avatar Button (44x44px hit area with 32x32px avatar + chevron) --}}
     <button type="button"
