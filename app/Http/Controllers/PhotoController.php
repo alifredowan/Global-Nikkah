@@ -16,6 +16,9 @@ class PhotoController extends Controller
      */
     public function show(Request $request, Photo $photo): Response
     {
+        // Marked as a background request so the session never remembers an image as the "previous page" to return to.
+        $request->headers->set('X-Requested-With', 'XMLHttpRequest');
+
         if (! $photo->profile?->user?->is_active) {
             return $this->serveSvgSilhouette($photo);
         }
@@ -144,7 +147,7 @@ class PhotoController extends Controller
     {
         $gender = $photo->profile?->user?->gender ?? 'female';
         $icon = $gender === 'female' ? '🧕' : '🧔';
-        $label = 'Photo Protected (FR-2.2)';
+        $label = 'Photo protected';
 
         $svg = <<<SVG
 <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">

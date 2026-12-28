@@ -29,13 +29,6 @@
             </div>
         </div>
 
-        @if(session('success'))
-            <div class="p-4 rounded-[var(--radius-sm)] bg-[var(--color-success-bg)] border border-[var(--color-success-border)] text-xs text-[var(--color-success)] flex items-center gap-2">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
-
         <!-- ========================================================= -->
         <!-- RECEIVED TAB                                              -->
         <!-- ========================================================= -->
@@ -71,8 +64,8 @@
                             </div>
 
                             <p class="text-xs text-[var(--text-secondary)] mt-0.5">
-                                {{ $interest->sender->age }} yrs &bull; {{ $interest->sender->profile?->city ?? 'District flexible' }}, {{ $interest->sender->profile?->country ?? '' }} &bull;
-                                <span>{{ $interest->sender->profile?->sect_madhhab ?? 'Practicing' }}</span>
+                                {{ $interest->sender->age }} yrs &bull; {{ $interest->sender->profile?->locationLabel() ?? 'Location not specified' }} &bull;
+                                <span>{{ $interest->sender->profile?->sect_madhhab ?? 'Madhhab not specified' }}</span>
                             </p>
 
                             @if($interest->message_note)
@@ -166,7 +159,7 @@
                                 @endif
                             </div>
                             <p class="text-xs text-[var(--text-secondary)] mt-0.5">
-                                {{ $interest->recipient->age }} yrs &bull; {{ $interest->recipient->profile?->city ?? 'District flexible' }}, {{ $interest->recipient->profile?->country ?? '' }}
+                                {{ $interest->recipient->age }} yrs &bull; {{ $interest->recipient->profile?->locationLabel() ?? 'Location not specified' }}
                             </p>
                             <span class="text-[11px] text-[var(--text-muted)] block mt-1">Dispatched on {{ $interest->created_at->format('d M Y') }}</span>
                         </div>

@@ -69,7 +69,7 @@ class VerificationController extends Controller
 
         AuditLog::record($admin->id, 'verification_approved', 'User', $request->user_id);
 
-        return back()->with('success', 'Verification approved! Candidate now has the official "Verified" badge (FR-1.4).');
+        return back()->with('success', 'Verification approved! Candidate now has the official "Verified" badge.');
     }
 
     public function reject(Request $request, int $id): RedirectResponse
@@ -97,4 +97,3 @@ class VerificationController extends Controller
         return back()->with('info', 'Verification rejected with reason recorded.');
     }
 }
-

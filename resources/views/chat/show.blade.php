@@ -187,6 +187,8 @@
                     <option value="inappropriate_language">Disrespectful or inappropriate language</option>
                     <option value="unsolicited_contact_push">Unsolicited push for off-platform contact</option>
                     <option value="harassment">Harassment or coercion</option>
+                    <option value="money_request">Asked for money or gifts</option>
+                    <option value="fake_profile">Suspicious or misleading profile</option>
                 </select>
             </div>
 
@@ -199,7 +201,7 @@
                 <button type="button" onclick="document.getElementById('reportChatModal').classList.add('hidden')" class="btn-secondary h-10 px-4 text-xs font-semibold cursor-pointer">
                     Cancel
                 </button>
-                <button type="submit" class="h-10 px-4 text-xs font-semibold rounded-[var(--radius-md)] bg-[var(--color-danger)] text-white hover:opacity-90 transition cursor-pointer">
+                <button type="submit" class="h-10 px-4 text-xs font-semibold rounded-[var(--radius-md)] bg-[#991b1b] text-white hover:opacity-90 transition cursor-pointer">
                     Submit Report
                 </button>
             </div>

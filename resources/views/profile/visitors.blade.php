@@ -22,7 +22,7 @@
             <div class="w-full sm:w-auto bg-slate-50 dark:bg-slate-800/80 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-4">
                 <div class="text-left">
                     <span class="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                        <span>🕵️</span> Incognito Mode
+                        Incognito Mode
                         @if($user->is_incognito)
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">ACTIVE</span>
                         @endif
@@ -48,24 +48,9 @@
             </div>
         </div>
 
-        @if(session('success'))
-            <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center gap-2">
-                <span>✓</span> {{ session('success') }}
-            </div>
-        @endif
-
-        @if(session('warning'))
-            <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs font-semibold flex items-center gap-2">
-                <span>⚠️</span> {{ session('warning') }}
-            </div>
-        @endif
-
         <!-- Quick Stats Overview Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
             <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex items-center gap-4">
-                <div class="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl font-bold">
-                    👁️
-                </div>
                 <div>
                     <span class="text-xs text-slate-500 dark:text-slate-400 block font-medium">Total Profile Views</span>
                     <span class="text-2xl font-black text-slate-900 dark:text-white font-heading">{{ $totalViewsCount }}</span>
@@ -73,9 +58,6 @@
             </div>
 
             <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex items-center gap-4">
-                <div class="w-12 h-12 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center text-2xl font-bold">
-                    👥
-                </div>
                 <div>
                     <span class="text-xs text-slate-500 dark:text-slate-400 block font-medium">Unique Suitors</span>
                     <span class="text-2xl font-black text-slate-900 dark:text-white font-heading">{{ $uniqueVisitorsCount }}</span>
@@ -83,9 +65,6 @@
             </div>
 
             <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs flex items-center gap-4">
-                <div class="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-2xl font-bold">
-                    ⭐
-                </div>
                 <div>
                     <span class="text-xs text-slate-500 dark:text-slate-400 block font-medium">Your Membership</span>
                     <span class="text-sm font-black text-slate-900 dark:text-white font-heading uppercase">{{ $user->plan }} Tier</span>
@@ -103,15 +82,12 @@
 
                 @if($visitors->isEmpty())
                     <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-12 text-center space-y-4">
-                        <div class="w-16 h-16 mx-auto rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-3xl">
-                            🌱
-                        </div>
                         <h3 class="text-base font-bold text-slate-900 dark:text-white">No Profile Views Yet</h3>
                         <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                            Ensure your Islamic biodata is 100% complete and verified to rank higher in daily compatibility matching!
+                            Ensure your Islamic biodata is 100% complete and verified to rank higher in daily compatibility matching.
                         </p>
-                        <a href="{{ route('profile.edit') }}" class="inline-block px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">
-                            Boost My Profile Details &rarr;
+                        <a href="{{ route('profile.edit') }}" class="btn-primary">
+                            Complete my profile &rarr;
                         </a>
                     </div>
                 @else
@@ -151,7 +127,7 @@
                                                     {{ $viewer->age }} yrs • {{ $profile?->city ?? 'Location not specified' }}
                                                 </p>
                                                 <p class="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold">
-                                                    {{ $profile?->sect_madhhab ?? 'Muslim' }}
+                                                    {{ $profile?->sect_madhhab ?? 'Madhhab not specified' }}
                                                 </p>
                                             </div>
                                         </div>
@@ -164,7 +140,7 @@
                                     </div>
 
                                     <div class="text-[11px] text-slate-500 dark:text-slate-400 py-2 border-t border-slate-100 dark:border-slate-800/60 flex items-center justify-between">
-                                        <span>🕒 Visited:</span>
+                                        <span>Visited:</span>
                                         <span class="font-medium text-slate-700 dark:text-slate-300">{{ $view->created_at->diffForHumans() }}</span>
                                     </div>
                                 </div>
@@ -181,7 +157,7 @@
                                         <form action="{{ route('interests.send', $viewer->id) }}" method="POST" class="inline">
                                             @csrf
                                             <button type="submit" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition flex items-center gap-1 shadow-2xs">
-                                                <span>💌</span> Interest
+                                                Interest
                                             </button>
                                         </form>
                                     @endif
@@ -197,7 +173,7 @@
             <div class="relative overflow-hidden bg-gradient-to-br from-emerald-950 via-slate-900 to-emerald-900 rounded-3xl p-8 sm:p-12 text-white shadow-xl border border-emerald-800/50">
                 <div class="max-w-2xl space-y-5 relative z-10">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 text-xs font-extrabold uppercase tracking-wider">
-                        <span>🔒</span> Seeker Premium Feature
+                        Seeker Premium Feature
                     </div>
 
                     <h2 class="text-3xl sm:text-4xl font-extrabold font-heading leading-tight">
@@ -210,7 +186,7 @@
 
                     <div class="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                         <a href="{{ route('subscription.pricing') }}" class="px-7 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow-lg transition flex items-center justify-center gap-2 font-heading tracking-wide">
-                            <span>⭐</span> Upgrade to Seeker Premium
+                            Upgrade to Seeker Premium
                         </a>
                         <a href="{{ route('discovery.index') }}" class="px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs backdrop-blur-md transition text-center">
                             Continue Browsing

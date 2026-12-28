@@ -10,13 +10,14 @@ class PlatformSettingSeeder extends Seeder
 {
     public function run(): void
     {
-        // General platform policy settings (FR-7.3)
+        // General platform policy settings
         PlatformSetting::set('platform_name', 'Global Nikkah', 'string', 'general', 'Platform working brand name');
         PlatformSetting::set('require_wali_by_default', true, 'boolean', 'moderation', 'Whether Wali guardian linkage is prompted by default for female profiles');
-        PlatformSetting::set('max_photos_per_profile', 6, 'integer', 'general', 'Maximum photos a user can upload (FR-2.2)');
-        PlatformSetting::set('free_tier_daily_profile_views', 10, 'integer', 'subscription', 'Daily profile views quota for free tier (FR-3.4)');
-        PlatformSetting::set('free_tier_daily_interests', 5, 'integer', 'subscription', 'Daily interest requests quota for free tier (FR-5.1)');
-        PlatformSetting::set('message_contact_filter_enabled', true, 'boolean', 'moderation', 'Automatically scan and flag external contact numbers/emails in chat (FR-4.4)');
+        PlatformSetting::set('landing_stats_minimum_members', 500, 'integer', 'general', 'Show member counts on the homepage only when there are at least this many active seekers');
+        PlatformSetting::set('max_photos_per_profile', 6, 'integer', 'general', 'Maximum photos a user can upload');
+        PlatformSetting::set('free_tier_daily_profile_views', 10, 'integer', 'subscription', 'Daily profile views quota for free tier');
+        PlatformSetting::set('free_tier_daily_interests', 5, 'integer', 'subscription', 'Daily interest requests quota for free tier');
+        PlatformSetting::set('message_contact_filter_enabled', true, 'boolean', 'moderation', 'Automatically scan and flag external contact numbers/emails in chat');
 
         // Payment Gateway Settings (Stripe & PayPal)
         PlatformSetting::set('stripe_enabled', true, 'boolean', 'payment', 'Activate or deactivate Stripe payment method on checkout');

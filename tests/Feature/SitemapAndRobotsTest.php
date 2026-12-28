@@ -24,6 +24,7 @@ class SitemapAndRobotsTest extends TestCase
         $response->assertSee(config('seo.url').'/about', false);
         $response->assertSee(config('seo.url').'/contact', false);
         $response->assertSee(config('seo.url').'/how-it-works', false);
+        $response->assertSee(config('seo.url').'/safety', false);
         $response->assertDontSee('/dashboard', false);
         $response->assertDontSee('/admin', false);
         $response->assertDontSee('/profile', false);
@@ -53,6 +54,7 @@ class SitemapAndRobotsTest extends TestCase
             'about',
             'contact',
             'how-it-works',
+            'safety',
         ] as $routeName) {
             $response = $this->get(route($routeName));
 

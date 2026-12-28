@@ -83,6 +83,10 @@ class ProfileController extends Controller
             'preferred_education' => $validated['pref_education'] ?? null,
         ];
 
+        if (array_key_exists('siblings_count', $validated)) {
+            $validated['siblings_count'] ??= 0;
+        }
+
         $profile->fill($validated);
         $profile->partner_preferences = $partnerPreferences;
         $profile->wali_required = $request->boolean('wali_required');
@@ -102,7 +106,7 @@ class ProfileController extends Controller
         $profile = $user->profile;
 
         if ($profile->photos()->count() >= 6) {
-            return back()->withErrors(['photo' => 'You can upload a maximum of 6 photos (FR-2.2).']);
+            return back()->withErrors(['photo' => 'You can upload a maximum of 6 photos.']);
         }
 
         $path = $this->imageOptimizationService->store($request->file('photo'), 'profile-photos');
@@ -119,7 +123,7 @@ class ProfileController extends Controller
 
         $profile->updateCompleteness();
 
-        return back()->with('success', 'Photo uploaded! By default, photos remain blurred until reciprocal permission is granted (FR-2.2).');
+        return back()->with('success', 'Photo uploaded! By default, photos remain blurred until reciprocal permission is granted.');
     }
 
     public function setPrimaryPhoto(int $photoId): RedirectResponse
@@ -184,7 +188,7 @@ class ProfileController extends Controller
 
         AuditLog::record($user->id, 'verification_submitted', 'User', $user->id);
 
-        return back()->with('success', 'Verification documents submitted! Our moderation team will review them to grant your Verified badge (FR-1.4).');
+        return back()->with('success', 'Verification documents submitted! Our moderation team will review them to grant your Verified badge.');
     }
 
     public function grantPhotoAccess(int $userId): RedirectResponse

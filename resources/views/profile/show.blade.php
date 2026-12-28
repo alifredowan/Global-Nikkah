@@ -31,7 +31,7 @@
 
         <!-- Profile Overview Header Card -->
         <div class="card-ledger overflow-hidden bg-[var(--bg-surface)]">
-            <div class="h-24 sm:h-28 pattern-header border-b border-[var(--border-subtle)] relative flex items-center justify-end px-6">
+            <div class="night-surface flex h-28 items-start justify-end p-4 sm:h-32">
                 <a href="{{ route('profile.edit') }}" class="btn-secondary text-xs h-9 py-0 font-semibold shadow-xs">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
                     <span>Edit Profile Details</span>
@@ -39,22 +39,16 @@
             </div>
 
             <div class="px-6 pb-6 pt-0 relative">
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between -mt-12 sm:-mt-14 gap-4 mb-6">
-                    <div class="flex items-end gap-4">
+                <div class="mb-6 flex flex-col gap-5">
+                    <div class="flex flex-col gap-4 sm:flex-row">
                         <!-- Mihrab Arch Portrait -->
-                        <div class="mihrab-arch w-24 h-32 sm:w-28 sm:h-36 border-2 border-[var(--bg-surface)] shadow-md bg-[var(--neutral-900)] overflow-hidden relative shrink-0">
-                            @if($profile->primaryPhoto)
-                                <img src="{{ $profile->primaryPhoto->displayUrl() }}" alt="{{ $user->name }}" class="w-full h-full object-cover">
-                            @else
-                                <div class="w-full h-full flex items-center justify-center bg-[var(--neutral-800)] text-[var(--neutral-300)] font-serif text-3xl">
-                                    {{ substr($user->name, 0, 1) }}
-                                </div>
-                            @endif
+                        <div class="mihrab-arch relative z-10 -mt-20 h-44 w-36 shrink-0 overflow-hidden border-4 border-[var(--bg-surface)] sm:-mt-24 sm:h-52 sm:w-40">
+                            <x-candidate.portrait :profile="$profile" :name="$user->name" :blurred="false" />
                         </div>
 
-                        <div class="pb-1">
+                        <div class="min-w-0 sm:pt-5">
                             <div class="flex items-center gap-2 flex-wrap">
-                                <h1 class="text-2xl sm:text-3xl font-serif font-bold text-[var(--text-primary)]">{{ $user->name }}</h1>
+                                <h1 class="text-3xl sm:text-4xl">{{ $user->name }}</h1>
                                 @if($user->isPro())
                                     <span class="badge-gold">
                                         One-Time Pass
@@ -63,16 +57,16 @@
                                 @if($user->is_verified)
                                     <span class="badge-verified">
                                         <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-                                        <span>Verified Candidate</span>
+                                        <span>ID verified</span>
                                     </span>
                                 @else
                                     <span class="badge-status text-[var(--secondary-text)] bg-[var(--secondary-subtle)] border border-[var(--secondary-border)]">
-                                        Verification Pending
+                                        {{ $user->verificationRequests()->latest()->first()?->status === 'pending' ? 'ID review in progress' : 'ID not verified' }}
                                     </span>
                                 @endif
                             </div>
-                            <p class="text-xs text-[var(--text-secondary)] mt-1">
-                                {{ $user->age }} Years &bull; {{ $profile->city ?? 'Location flexible' }}, {{ $profile->country ?? '' }} &bull; {{ $user->email }}
+                            <p class="mt-2 break-words text-[var(--text-secondary)]">
+                                {{ $user->age ? $user->age.' years' : 'Age not specified' }} &middot; {{ $profile->locationLabel() }} &middot; {{ $user->email }}
                             </p>
                         </div>
                     </div>
@@ -104,7 +98,7 @@
                         <div class="bg-[var(--accent-primary)] h-full rounded-full transition-all duration-300" style="width: {{ $profile->completeness_percentage }}%"></div>
                     </div>
                     <div class="text-[11px] text-[var(--text-muted)]">
-                        Complete profiles receive significantly higher discovery from families.
+                        More detail helps families understand who you are.
                     </div>
                 </div>
             </div>
@@ -127,17 +121,17 @@
                         @if($photo->is_primary)
                             <span class="absolute top-1.5 left-1.5 bg-[var(--accent-primary)] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-[var(--radius-xs)]">Primary</span>
                         @endif
-                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex flex-col items-center justify-center gap-1.5 p-2">
+                        <div class="absolute inset-x-0 bottom-0 flex flex-wrap justify-center gap-1.5 bg-black/65 p-2 transition sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
                             @if(!$photo->is_primary)
                                 <form action="{{ route('profile.photos.primary', $photo->id) }}" method="POST">
                                     @csrf
-                                    <button type="submit" class="text-[10px] bg-white text-slate-900 font-bold px-2 py-1 rounded-[var(--radius-xs)] cursor-pointer">Set Primary</button>
+                                    <button type="submit" class="text-xs bg-white text-slate-900 font-bold px-2 py-1 rounded-[var(--radius-xs)] cursor-pointer">Set Primary</button>
                                 </form>
                             @endif
                             <form action="{{ route('profile.photos.delete', $photo->id) }}" method="POST">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="text-[10px] bg-[var(--color-danger)] text-white font-bold px-2 py-1 rounded-[var(--radius-xs)] cursor-pointer">Delete</button>
+                                <button type="submit" class="text-xs bg-[#991b1b] text-white font-bold px-2 py-1 rounded-[var(--radius-xs)] cursor-pointer">Delete</button>
                             </form>
                         </div>
                     </div>
@@ -229,7 +223,7 @@
             <form action="{{ route('account.deactivate') }}" method="POST" onsubmit="return confirm('Are you sure you want to deactivate your profile?');" class="flex flex-col sm:flex-row gap-3 pt-1">
                 @csrf
                 <input type="text" name="reason" required placeholder="Reason for deactivation (e.g. Completed Nikah alhamdulillah, personal pause)"
-                       class="flex-1 h-11 px-3.5 rounded-[var(--radius-sm)] border border-[var(--border-default)] text-xs bg-[var(--bg-surface)] text-[var(--text-primary)] outline-none">
+                       class="h-11 w-full shrink-0 sm:w-auto sm:flex-1 sm:shrink px-3.5 rounded-[var(--radius-sm)] border border-[var(--border-default)] text-xs bg-[var(--bg-surface)] text-[var(--text-primary)] outline-none">
                 <button type="submit" class="btn-secondary text-xs font-semibold text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)] h-11">
                     Deactivate Account
                 </button>

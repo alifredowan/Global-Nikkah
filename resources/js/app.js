@@ -1,6 +1,9 @@
 import Alpine from 'alpinejs';
+import { loginForm, registerForm } from './auth-forms';
 
 window.Alpine = Alpine;
+Alpine.data('loginForm', loginForm);
+Alpine.data('registerForm', registerForm);
 Alpine.start();
 
 /**

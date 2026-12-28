@@ -269,7 +269,7 @@ h1.text-white, h2.text-white, h3.text-white, h4.text-white {
     padding: 12px 24px;
     font-size: 0.9375rem; /* 15px */
     font-weight: 600;
-    color: #ffffff !important;
+    color: var(--accent-contrast) !important;
     background-color: var(--accent-primary);
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
@@ -486,4 +486,176 @@ h1.text-white, h2.text-white, h3.text-white, h4.text-white {
 }
 .photo-unblurred {
     filter: none;
+}
+
+/* iOS zooms the page when a focused field is smaller than 16px */
+@media (max-width: 640px) {
+    input:not([type='checkbox']):not([type='radio']),
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+}
+
+@layer components {
+    /* Night surface: deep emerald with a fine eight-point star lattice */
+    .night-surface {
+        position: relative;
+        isolation: isolate;
+        color: #ffffff;
+        background: radial-gradient(120% 90% at 78% 8%, var(--night-from), var(--night-to) 72%);
+    }
+    .night-surface::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background-image: url("data:image/svg+xml,%3Csvg width='96' height='96' viewBox='0 0 96 96' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23e2b96b' stroke-width='.8'%3E%3Crect x='28' y='28' width='40' height='40'/%3E%3Crect x='28' y='28' width='40' height='40' transform='rotate(45 48 48)'/%3E%3Cpath d='M48 0v19.7M48 76.3V96M0 48h19.7M76.3 48H96M0 0l28 28M96 0 68 28M0 96l28-28M96 96 68 68'/%3E%3C/g%3E%3C/svg%3E");
+        opacity: 0.09;
+        -webkit-mask-image: linear-gradient(105deg, transparent 20%, #000 85%);
+        mask-image: linear-gradient(105deg, transparent 20%, #000 85%);
+    }
+
+    /* Site footer, entered through an arcade of mihrab arches */
+    .site-footer {
+        color: #d8e6df;
+        background: linear-gradient(#062a21, #062a21) no-repeat 0 63px / 100% 100%;
+    }
+    .site-footer :focus-visible {
+        outline: 2px solid #e2b96b;
+        outline-offset: 3px;
+        border-radius: 4px;
+    }
+    .footer-arcade {
+        height: 64px;
+        background: url("data:image/svg+xml,%3Csvg width='80' height='64' viewBox='0 0 80 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23062a21' fill-rule='evenodd' d='M0 0H80V64H0ZM12 64V40C12 22 24 20 40 6C56 20 68 22 68 40V64Z'/%3E%3Cpath d='M12 64V40C12 22 24 20 40 6C56 20 68 22 68 40V64' fill='none' stroke='%23c99a45' stroke-width='1.5'/%3E%3C/svg%3E") repeat-x center top / 80px 64px;
+    }
+
+    /* Portrait shown when a candidate has no photo */
+    .portrait-blank {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        font-family: var(--font-serif);
+        color: #e8d3a4;
+        background-color: #0d4a3b;
+        background-image: radial-gradient(90% 70% at 50% 20%, rgba(226, 185, 107, 0.2), transparent 70%), linear-gradient(180deg, #0d4a3b, #062a21);
+    }
+
+    /* Form fields */
+    .field-label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+    .field-input {
+        width: 100%;
+        height: 48px;
+        padding: 0 14px;
+        font-size: 0.9375rem;
+        color: var(--text-primary);
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        transition: border-color 160ms ease-out, box-shadow 160ms ease-out;
+    }
+    textarea.field-input {
+        height: auto;
+        padding: 12px 14px;
+        line-height: 1.55;
+    }
+    .field-input::placeholder {
+        color: var(--text-muted);
+        opacity: 0.75;
+    }
+    .field-input:focus {
+        outline: none;
+        border-color: var(--accent-primary);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 22%, transparent);
+    }
+    .field-input[aria-invalid='true'] {
+        border-color: var(--color-danger);
+    }
+    .field-input[aria-invalid='true']:focus {
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 20%, transparent);
+    }
+    .field-error {
+        margin-top: 6px;
+        font-size: 0.8125rem;
+        font-weight: 500;
+        color: var(--color-danger);
+    }
+    .field-hint {
+        margin-top: 6px;
+        font-size: 0.8125rem;
+        color: var(--text-muted);
+    }
+
+    /* Selectable pill: quick filters and opening lines */
+    .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 40px;
+        padding: 0 16px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        white-space: nowrap;
+        color: var(--text-secondary);
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-full);
+        cursor: pointer;
+        transition: border-color 160ms ease-out, background-color 160ms ease-out;
+    }
+    .chip:hover {
+        border-color: var(--accent-primary);
+        color: var(--text-primary);
+    }
+    .chip-active {
+        color: var(--accent-text);
+        background-color: var(--accent-subtle);
+        border-color: var(--accent-primary);
+    }
+
+    /* Candidate card */
+    .candidate-card {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-default);
+        border-radius: var(--radius-lg);
+        transition: border-color 200ms ease-out, box-shadow 200ms ease-out;
+    }
+    .candidate-card:hover {
+        border-color: var(--accent-border);
+        box-shadow: var(--shadow-lg);
+    }
+    .candidate-card .portrait-zoom {
+        transition: transform 500ms var(--ease-standard);
+    }
+    .candidate-card:hover .portrait-zoom {
+        transform: scale(1.03);
+    }
+}
+
+/* Feedback colours need lighter ink on dark surfaces */
+.dark {
+    --color-danger: #fca5a5;
+    --color-danger-bg: #3b1515;
+    --color-danger-border: #7f1d1d;
+    --color-success: #86efac;
+    --color-success-bg: #0f2f22;
+    --color-success-border: #1f5a42;
+    --color-warning: #fcd34d;
+    --color-warning-bg: #33260a;
+    --color-warning-border: #6b4d12;
+    --color-info: #7dd3fc;
+    --color-info-bg: #0c2a3a;
+    --color-info-border: #155e7c;
 }

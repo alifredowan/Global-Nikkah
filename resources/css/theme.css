@@ -43,6 +43,18 @@
   --secondary-text: #78531e;
   --secondary-contrast: #ffffff;
 
+  /* Aliases used across the views; they follow the active theme */
+  --brand-primary: var(--accent-primary);
+  --accent-gold: var(--secondary-primary);
+  --bg-card: var(--bg-surface);
+  --duration-normal: 250ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Night surface: hero, sign-in panel and dashboard greeting */
+  --night-from: #0d4a3b;
+  --night-to: #052119;
+  --night-line: rgba(226, 185, 107, 0.16);
+
   /* Focus Indicator */
   --focus-ring: 0 0 0 2px var(--bg-surface), 0 0 0 4px var(--accent-primary);
   --focus-ring-offset: 2px;
@@ -135,4 +147,30 @@
 
   background-color: var(--bg-canvas);
   color: var(--text-primary);
+}
+
+/* Royal Emerald (Zumarad): deeper green surfaces on top of dark mode */
+.dark.theme-emerald {
+  --bg-canvas: #05231c;
+  --bg-surface: #0a3329;
+  --bg-subtle: #0e3f33;
+  --bg-muted: #155043;
+  --bg-band: #072b22;
+  --bg-inset: #041c16;
+  --border-subtle: #13483a;
+  --border-default: #1c5a4a;
+  --border-strong: #3b8370;
+  --text-muted: #a9bdb3;
+}
+
+/* Desert Sand (Sahara): warmer light mode */
+.theme-sand {
+  --bg-canvas: #f6ecdb;
+  --bg-surface: #fffaf1;
+  --bg-subtle: #f1e4cd;
+  --bg-muted: #e4d1b1;
+  --bg-band: #efe0c6;
+  --border-subtle: #e4d2b4;
+  --border-default: #d2bb95;
+  --border-strong: #a68a5f;
 }

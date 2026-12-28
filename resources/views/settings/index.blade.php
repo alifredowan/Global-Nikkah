@@ -45,20 +45,6 @@
             </div>
         </div>
 
-        @if(session('success'))
-            <div class="p-4 rounded-[var(--radius-md)] bg-[var(--color-success-bg)] border border-[var(--color-success-border)] text-xs text-[var(--color-success)] flex items-center gap-2.5">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
-
-        @if(session('error'))
-            <div class="p-4 rounded-[var(--radius-md)] bg-[var(--color-danger-bg)] border border-[var(--color-danger-border)] text-xs text-[var(--color-danger)] flex items-center gap-2.5">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-                <span>{{ session('error') }}</span>
-            </div>
-        @endif
-
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <!-- Left: Account & Personal Info -->
             <div class="lg:col-span-2 space-y-8">
@@ -193,8 +179,9 @@
                                                id="country"
                                                name="country"
                                                value="{{ old('country', $profile?->country) }}"
-                                               placeholder="e.g. United Kingdom, Canada, UAE"
+                                               placeholder="e.g. United Kingdom" list="country-options" autocomplete="country-name"
                                                class="w-full h-11 px-3.5 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-canvas)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--brand-primary)]">
+                                        <datalist id="country-options">@foreach(config('countries') as $option)<option value="{{ $option['name'] }}">@endforeach</datalist>
                                     </div>
                                 </div>
 
@@ -501,7 +488,7 @@
                             <input type="checkbox" name="confirmation" value="1" required class="mt-0.5 rounded border-[var(--border-default)] text-[var(--color-danger)] focus:ring-[var(--color-danger)]">
                             <span>I understand that this permanent deletion cannot be undone.</span>
                         </label>
-                        <button type="submit" class="w-full h-10 rounded-[var(--radius-md)] bg-[var(--color-danger)] text-white text-xs font-semibold hover:opacity-90 transition cursor-pointer" onclick="return confirm('Permanently delete your account and personal data? This cannot be undone.')">
+                        <button type="submit" class="w-full h-10 rounded-[var(--radius-md)] bg-[#991b1b] text-white text-xs font-semibold hover:opacity-90 transition cursor-pointer" onclick="return confirm('Permanently delete your account and personal data? This cannot be undone.')">
                             Permanently Delete Account
                         </button>
                     </form>

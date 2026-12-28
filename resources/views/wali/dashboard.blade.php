@@ -68,7 +68,7 @@
                                 {{ $pi->sender->name }}
                             </h3>
                             <p class="text-xs text-[var(--text-secondary)]">
-                                {{ $pi->sender->age }} yrs &bull; {{ $pi->sender->profile?->city ?? 'City' }}, {{ $pi->sender->profile?->country ?? 'Country' }}
+                                {{ $pi->sender->age }} yrs &bull; {{ $pi->sender->profile?->locationLabel() ?? 'Location not specified' }}
                                 @if($pi->sender->profile?->sect_madhhab)
                                     &bull; <span>{{ $pi->sender->profile->sect_madhhab }}</span>
                                 @endif

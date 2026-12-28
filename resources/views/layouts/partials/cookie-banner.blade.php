@@ -15,13 +15,13 @@
 
 <!-- Global Nikkah Accessible Cookie Consent Banner & Preferences Modal -->
 <div id="cookie-consent-container"
-     class="cookie-consent-banner fixed inset-x-0 bottom-0 z-40 p-3 sm:p-0 sm:inset-x-auto sm:bottom-5 sm:left-5 sm:max-w-[420px] w-full hidden transition-all duration-200 ease-out opacity-0 translate-y-3"
+     class="cookie-consent-banner fixed inset-x-0 {{ auth()->check() ? 'bottom-14 lg:bottom-5' : 'bottom-0 sm:bottom-5' }} z-40 p-3 sm:p-0 sm:inset-x-auto sm:left-5 sm:max-w-[420px] w-full hidden transition-all duration-200 ease-out opacity-0 translate-y-3"
      role="region"
      aria-label="Cookie consent">
 
     <!-- 1. Compact Banner View -->
     <div id="cookie-banner-main"
-         class="card-ledger p-5 bg-[var(--bg-surface)] border border-[var(--border-default)] shadow-xl rounded-t-2xl sm:rounded-2xl space-y-4"
+         class="card-ledger p-4 sm:p-5 bg-[var(--bg-surface)] border border-[var(--border-default)] shadow-xl rounded-2xl space-y-3"
          role="dialog"
          aria-modal="false"
          aria-labelledby="cookie-banner-title"
@@ -46,7 +46,7 @@
                         id="cookie-btn-reject"
                         class="btn-secondary h-10 px-3 text-xs font-semibold w-full text-center flex items-center justify-center cursor-pointer"
                         title="Accept essential only">
-                    Reject non-essential<span class="sr-only"> (Essential only)</span>
+                    Essential only
                 </button>
                 <button type="button"
                         id="cookie-btn-accept"

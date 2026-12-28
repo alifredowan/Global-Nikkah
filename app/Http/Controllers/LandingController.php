@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Marriage;
+use App\Models\PlatformSetting;
 use App\Models\Profile;
 use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
@@ -12,13 +13,16 @@ use Illuminate\View\View;
 
 class LandingController extends Controller
 {
+    /** Member counts stay off the homepage until there are at least this many active seekers. */
+    private const DEFAULT_STATS_MINIMUM = 500;
+
     public function index(): View
     {
         return view('landing', $this->landingData());
     }
 
     /**
-     * @return array{stats: array{active_seekers: int, total_seekers: int, verified_seekers: int, verified_percentage: int, wali_accounts: int, successful_matches: int}, recentProfiles: Collection, plans: Collection}
+     * @return array{stats: array{active_seekers: int, total_seekers: int, verified_seekers: int, verified_percentage: int, wali_accounts: int, successful_matches: int}, showStats: bool, recentProfiles: Collection, plans: Collection}
      */
     private function landingData(): array
     {
@@ -79,7 +83,9 @@ class LandingController extends Controller
             ]);
         }
 
-        return compact('stats', 'recentProfiles', 'plans');
+        $showStats = $stats['active_seekers'] >= (int) PlatformSetting::get('landing_stats_minimum_members', self::DEFAULT_STATS_MINIMUM);
+
+        return compact('stats', 'showStats', 'recentProfiles', 'plans');
     }
 
     public function privacy(): View
@@ -105,6 +111,11 @@ class LandingController extends Controller
     public function contact(): View
     {
         return view('pages.contact');
+    }
+
+    public function safety(): View
+    {
+        return view('pages.safety');
     }
 
     public function howItWorks(): View

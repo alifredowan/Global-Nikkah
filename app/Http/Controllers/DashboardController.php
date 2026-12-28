@@ -74,7 +74,8 @@ class DashboardController extends Controller
             [
                 'label' => 'Connect your Wali',
                 'description' => 'Invite a trusted guardian to support your journey.',
-                'complete' => ! $profile->wali_required || $activeWaliLink !== null,
+                'complete' => $activeWaliLink !== null,
+                'optional' => ! $profile->wali_required,
                 'route' => 'wali.link',
             ],
             [
@@ -84,6 +85,10 @@ class DashboardController extends Controller
                 'route' => 'profile.edit',
             ],
         ];
+        $onboardingSteps = array_values(array_filter(
+            $onboardingSteps,
+            fn (array $step): bool => $step['complete'] || ! ($step['optional'] ?? false),
+        ));
         $completedOnboardingSteps = collect($onboardingSteps)->where('complete', true)->count();
 
         $nextAction = match (true) {

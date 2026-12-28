@@ -8,12 +8,16 @@ use App\Models\Profile;
 use App\Models\SavedSearch;
 use App\Models\User;
 use App\Services\MatchingEngineService;
+use App\Services\PlaceService;
 use App\Services\QuotaService;
 use App\Services\WaliWorkflowService;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class DiscoveryController extends Controller
@@ -21,7 +25,8 @@ class DiscoveryController extends Controller
     public function __construct(
         protected MatchingEngineService $matchingEngine,
         protected QuotaService $quotaService,
-        protected WaliWorkflowService $waliWorkflowService
+        protected WaliWorkflowService $waliWorkflowService,
+        protected PlaceService $places
     ) {}
 
     public function index(Request $request): View
@@ -31,7 +36,7 @@ class DiscoveryController extends Controller
             'country' => ['nullable', 'string', 'max:255'],
             'city' => ['nullable', 'string', 'max:255'],
             'marital_status' => ['nullable', 'in:never_married,divorced,widowed,annulled'],
-            'age_min' => ['nullable', 'integer', 'min:18', 'max:100', 'lte:age_max'],
+            'age_min' => ['nullable', 'integer', 'min:18', 'max:100', Rule::when($request->filled('age_max'), 'lte:age_max')],
             'age_max' => ['nullable', 'integer', 'min:18', 'max:100'],
             'sect' => ['nullable', 'string', 'in:Sunni - Hanafi,Sunni - Shafi\'i,Sunni - Maliki,Sunni - Hanbali,Shia - Jafari,Muslim (Unspecified)'],
             'prayer_frequency' => ['nullable', 'in:5x_daily,occasional,rarely'],
@@ -73,10 +78,10 @@ class DiscoveryController extends Controller
 
         // Basic Filters
         if ($request->filled('country')) {
-            $query->where('country', 'like', '%'.$request->country.'%');
+            $this->filterByPlace($query, 'country', $request->country);
         }
         if ($request->filled('city')) {
-            $query->where('city', 'like', '%'.$request->city.'%');
+            $this->filterByPlace($query, 'city', $request->city);
         }
         if ($request->filled('marital_status')) {
             $query->whereHas('user', fn ($q) => $q->where('marital_status', $request->marital_status));
@@ -263,7 +268,7 @@ class DiscoveryController extends Controller
             'alerts_enabled' => true,
         ]);
 
-        return back()->with('success', 'Search criteria saved! You will receive alerts when matching candidates join (FR-3.3).');
+        return back()->with('success', 'Search criteria saved! You will receive alerts when matching candidates join.');
     }
 
     public function toggleSavedSearchAlerts(int $savedSearchId): RedirectResponse
@@ -281,5 +286,17 @@ class DiscoveryController extends Controller
         Auth::user()->savedSearches()->findOrFail($savedSearchId)->delete();
 
         return back()->with('success', 'Saved search removed.');
+    }
+
+    /**
+     * Matches partial text, and also other spellings of places we know.
+     *
+     * @param  Builder<Profile>  $query
+     */
+    private function filterByPlace(Builder $query, string $column, string $value): void
+    {
+        $query->where(fn (Builder $nested) => $nested
+            ->whereLike($column, '%'.$value.'%')
+            ->orWhereIn(DB::raw("LOWER(TRIM({$column}))"), $this->places->spellings($value)));
     }
 }

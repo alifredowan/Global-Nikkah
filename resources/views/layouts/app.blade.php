@@ -44,11 +44,11 @@
     <script>
         (function() {
             const savedTheme = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-            if (savedTheme === 'dark') {
-                document.documentElement.classList.add('dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-            }
+            const mood = localStorage.getItem('nikah_theme');
+            document.documentElement.classList.toggle('dark', savedTheme === 'dark');
+            // A mood only applies while it agrees with the light or dark setting chosen last.
+            document.documentElement.classList.toggle('theme-emerald', mood === 'emerald' && savedTheme === 'dark');
+            document.documentElement.classList.toggle('theme-sand', mood === 'sand' && savedTheme === 'light');
         })();
     </script>
 
@@ -328,35 +328,10 @@
 
                 <!-- Flash Alerts -->
                 <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-4">
-                    @if(session('success'))
-                        <div class="bg-[var(--accent-subtle)] border border-[var(--accent-border)] text-[var(--accent-text)] px-4 py-3 rounded-[var(--radius-md)] text-xs font-semibold flex items-center justify-between shadow-xs mb-4">
-                            <div class="flex items-center gap-2">
-                                <span class="text-base">✓</span>
-                                <span>{{ session('success') }}</span>
-                            </div>
-                        </div>
-                    @endif
-
-                    @if(session('warning'))
-                        <div class="bg-[var(--secondary-subtle)] border border-[var(--secondary-border)] text-[var(--secondary-text)] px-4 py-3 rounded-[var(--radius-md)] text-xs font-semibold flex items-center justify-between shadow-xs mb-4">
-                            <div class="flex items-center gap-2">
-                                <span class="text-base">⚠️</span>
-                                <span>{{ session('warning') }}</span>
-                            </div>
-                        </div>
-                    @endif
-
-                    @if(session('info'))
-                        <div class="bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 text-sky-800 dark:text-sky-200 px-4 py-3 rounded-[var(--radius-md)] text-xs font-semibold flex items-center justify-between shadow-xs mb-4">
-                            <div class="flex items-center gap-2">
-                                <span class="text-base">ℹ️</span>
-                                <span>{{ session('info') }}</span>
-                            </div>
-                        </div>
-                    @endif
+                    @include('layouts.partials.flash')
 
                     @if($errors->any())
-                        <div class="bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 p-4 rounded-[var(--radius-md)] text-xs shadow-xs mb-4">
+                        <div class="bg-[var(--color-danger-bg)] border border-[var(--color-danger-border)] text-[var(--color-danger)] p-4 rounded-[var(--radius-sm)] text-sm mb-4">
                             <p class="font-bold mb-1">Please correct the following:</p>
                             <ul class="list-disc list-inside space-y-0.5">
                                 @foreach($errors->all() as $err)
@@ -382,64 +357,15 @@
         {{-- GUEST VISITOR: CLEAN PUBLIC HEADER & FULL-WIDTH CANVAS    --}}
         {{-- ========================================================= --}}
         <div class="min-h-full flex flex-col">
-            <!-- Public Header -->
-            <header class="sticky top-0 z-40 border-b border-[var(--border-default)] bg-[var(--bg-surface)]/95 backdrop-blur-xs transition-colors">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="flex items-center justify-between h-16">
-                        <!-- Brand Logo -->
-                        <div class="flex items-center gap-3">
-                            <a href="{{ route('landing') }}" class="flex items-center gap-2.5 group">
-                                <img src="{{ asset('images/logo.png') }}" alt="Global Nikkah" class="w-9 h-9 rounded-[var(--radius-sm)] object-cover shadow-xs border border-[var(--border-subtle)] group-hover:border-[var(--secondary-primary)] transition">
-                                <div>
-                                    <span class="font-serif text-xl font-bold tracking-tight text-[var(--accent-primary)] dark:text-[var(--text-primary)] flex items-center gap-1">
-                                        Global<span class="text-[var(--secondary-primary)]">Nikkah</span>
-                                    </span>
-                                    <span class="text-[10px] uppercase font-semibold tracking-wider text-[var(--text-muted)] block -mt-1">Verified Matrimonial Directory</span>
-                                </div>
-                            </a>
-                        </div>
-
-                        <!-- Public Controls -->
-                        <div class="flex items-center gap-2 sm:gap-3">
-                            <a href="{{ route('how-it-works') }}"
-                               class="hidden sm:inline-flex items-center text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-primary)] px-2.5 py-1.5 rounded-[var(--radius-sm)] transition {{ request()->routeIs('how-it-works') ? 'text-[var(--accent-primary)] font-bold' : '' }}">
-                                How It Works
-                            </a>
-
-                            <!-- Clean Light / Dark Toggle -->
-                            <button type="button"
-                                    onclick="
-                                        const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
-                                        if (next === 'dark') {
-                                            document.documentElement.classList.add('dark');
-                                        } else {
-                                            document.documentElement.classList.remove('dark');
-                                        }
-                                        localStorage.setItem('theme', next);
-                                    "
-                                    aria-label="Toggle dark / light mode"
-                                    class="p-2 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-[var(--text-secondary)] transition cursor-pointer">
-                                <svg class="w-4 h-4 hidden dark:block text-[var(--secondary-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                                    <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-                                </svg>
-                                <svg class="w-4 h-4 block dark:hidden text-[var(--text-secondary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
-                                </svg>
-                            </button>
-
-                            <a href="{{ route('login') }}" class="text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-primary)] px-3 py-2 transition">
-                                Sign In
-                            </a>
-                            <a href="{{ route('register') }}" class="btn-primary text-xs font-bold h-10 px-4 inline-flex items-center justify-center">
-                                Create Profile
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </header>
+            @include('layouts.partials.guest-header')
 
             <!-- Main Content Area -->
             <main class="flex-1">
+                @if(session()->hasAny(['success', 'error', 'warning', 'info']))
+                    <div class="mx-auto max-w-7xl px-4 pt-4 sm:px-6 lg:px-8">
+                        @include('layouts.partials.flash')
+                    </div>
+                @endif
                 @yield('content')
             </main>
 
@@ -483,17 +409,25 @@
                      items: [
                          @if(Auth::user()->isAdmin() || Auth::user()->isModerator())
                              { name: 'Dashboard Overview', cat: 'Admin', icon: '📊', url: '{{ route('admin.dashboard') }}' },
+                             @if(Auth::user()->hasPermission('manage_verifications'))
                              { name: 'KYC Queue & Identity Verifications', cat: 'Admin', icon: '🪪', url: '{{ route('admin.verifications') }}' },
+                             @endif
+                             @if(Auth::user()->hasPermission('manage_reports'))
                              { name: 'User Safety Reports', cat: 'Admin', icon: '🚩', url: '{{ route('admin.reports') }}' },
+                             @endif
+                             @if(Auth::user()->hasPermission('manage_settings'))
                              { name: 'Dynamic Packages & Pricing Tiers', cat: 'Billing', icon: '💳', url: '{{ route('admin.packages.index') }}' },
                              { name: 'Promo Codes & VIP Discounts', cat: 'Billing', icon: '🏷️', url: '{{ route('admin.promo-codes.index') }}' },
+                             { name: 'Platform Policies & Security Rules', cat: 'Settings', icon: '⚙️', url: '{{ route('admin.settings') }}' },
                              { name: 'Payment Gateways & PayPal/Stripe Setup', cat: 'Billing', icon: '💰', url: '{{ route('admin.payment-settings') }}' },
+                             @endif
                              @if(Auth::user()->isSuperAdmin())
                                  { name: 'Staff Management & Role Permissions', cat: 'Governance', icon: '👥', url: '{{ route('admin.staff') }}' },
                                  { name: 'Compliance & Cookie Consent Governance', cat: 'Governance', icon: '🛡️', url: '{{ route('admin.compliance') }}' },
                              @endif
+                             @if(Auth::user()->hasPermission('view_audit_logs'))
                              { name: 'Immutable Audit Logs', cat: 'Governance', icon: '📜', url: '{{ route('admin.audit-logs') }}' },
-                             { name: 'Platform Policies & Security Rules', cat: 'Settings', icon: '⚙️', url: '{{ route('admin.settings') }}' },
+                             @endif
                          @endif
 
                          @if(Auth::user()->isSeeker() && !Auth::user()->isWali())
@@ -645,25 +579,25 @@
             const toast = document.createElement('div');
             toast.className = 'pointer-events-auto p-4 rounded-[var(--radius-md)] bg-[var(--bg-surface)] border border-[var(--border-default)] shadow-lg flex items-start gap-3 transition-all duration-300 transform opacity-0';
             
-            const icon = data.icon || '🔔';
-            const title = data.title || 'New Notification';
-            const message = data.message || '';
-            const actionUrl = data.action_url || '';
-
+            // Titles and messages can contain text written by other members, so they are only ever set as plain text.
             toast.innerHTML = `
-                <div class="w-9 h-9 rounded-[var(--radius-sm)] bg-[var(--accent-subtle)] text-[var(--accent-text)] flex items-center justify-center text-lg shrink-0">
-                    ${icon}
-                </div>
+                <div data-toast="icon" class="w-9 h-9 rounded-[var(--radius-sm)] bg-[var(--accent-subtle)] text-[var(--accent-text)] flex items-center justify-center text-lg shrink-0"></div>
                 <div class="flex-1 min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <h4 class="font-bold text-xs text-[var(--text-primary)] truncate">${title}</h4>
-                        
-                    </div>
-                    <p class="text-[11px] text-[var(--text-secondary)] mt-0.5 leading-snug line-clamp-2">${message}</p>
-                    ${actionUrl ? `<a href="${actionUrl}" class="inline-block text-[11px] font-semibold text-[var(--accent-text)] hover:underline mt-1.5">View details &rarr;</a>` : ''}
+                    <h4 data-toast="title" class="font-bold text-sm text-[var(--text-primary)] truncate"></h4>
+                    <p data-toast="message" class="text-sm text-[var(--text-secondary)] mt-0.5 leading-snug line-clamp-2"></p>
+                    <a data-toast="link" class="inline-block text-sm font-semibold text-[var(--accent-text)] hover:underline mt-1.5" hidden>View details</a>
                 </div>
-                <button type="button" aria-label="Close" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-bold p-1 leading-none">&times;</button>
+                <button type="button" aria-label="Close" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-base font-bold p-1 leading-none">&times;</button>
             `;
+            toast.querySelector('[data-toast="icon"]').textContent = data.icon || '🔔';
+            toast.querySelector('[data-toast="title"]').textContent = data.title || 'New Notification';
+            toast.querySelector('[data-toast="message"]').textContent = data.message || '';
+
+            if (/^(https?:\/\/|\/)/i.test(data.action_url || '')) {
+                const link = toast.querySelector('[data-toast="link"]');
+                link.href = data.action_url;
+                link.hidden = false;
+            }
 
             const closeBtn = toast.querySelector('button');
             closeBtn.onclick = () => {

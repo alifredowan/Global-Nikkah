@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Profile;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateProfileRequest extends FormRequest
 {
@@ -17,7 +19,7 @@ class UpdateProfileRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -51,7 +53,7 @@ class UpdateProfileRequest extends FormRequest
             'family_religiosity' => ['nullable', 'string', 'in:very_practicing,moderate,traditional'],
 
             // Partner preferences
-            'pref_age_min' => ['nullable', 'integer', 'min:18', 'max:80', 'lte:pref_age_max'],
+            'pref_age_min' => ['nullable', 'integer', 'min:18', 'max:80', Rule::when($this->filled('pref_age_max'), 'lte:pref_age_max')],
             'pref_age_max' => ['nullable', 'integer', 'min:18', 'max:80'],
             'pref_sect' => ['nullable', 'string', 'max:100'],
             'pref_location' => ['nullable', 'string', 'max:100'],
@@ -62,4 +64,3 @@ class UpdateProfileRequest extends FormRequest
         ];
     }
 }
-

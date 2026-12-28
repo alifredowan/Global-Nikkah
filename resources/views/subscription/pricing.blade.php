@@ -50,27 +50,6 @@
             </div>
         </div>
 
-        @if(session('success'))
-            <div class="p-4 rounded-[var(--radius-md)] bg-[var(--color-success-bg)] border border-[var(--color-success-border)] text-xs text-[var(--color-success)] flex items-center gap-2.5">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
-
-        @if(session('info'))
-            <div class="p-4 rounded-[var(--radius-md)] bg-[var(--bg-subtle)] border border-[var(--border-default)] text-xs text-[var(--text-secondary)] flex items-center gap-2.5">
-                <svg class="w-4 h-4 text-[var(--accent-text)] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-                <span>{{ session('info') }}</span>
-            </div>
-        @endif
-
-        @if(session('warning'))
-            <div class="p-4 rounded-[var(--radius-md)] bg-[var(--accent-subtle)] border border-[var(--accent-border)] text-xs text-[var(--accent-text)] flex items-center gap-2.5">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                <span>{{ session('warning') }}</span>
-            </div>
-        @endif
-
         <!-- Pricing Ledger Cards -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-{{ min(4, max(3, count($plans))) }} gap-8 items-stretch">
             @foreach($plans as $plan)
@@ -149,7 +128,7 @@
                                 @foreach($plan->features as $featureItem)
                                     <li class="flex items-start gap-2.5">
                                         <svg class="w-4 h-4 text-[var(--brand-primary)] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-                                        <span class="leading-relaxed">{{ $featureItem }}</span>
+                                        <span class="leading-relaxed">{{ preg_replace('/\s*\(FR-[^)]*\)/', '', $featureItem) }}</span>
                                     </li>
                                 @endforeach
                             @else

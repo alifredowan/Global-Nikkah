@@ -89,7 +89,7 @@ class AuthController extends Controller
         }
 
         // Wali Registration
-        AuditLog::record($user->id, 'wali_registered', 'User', $user->id, ['role' => 'wali', 'email' => $user->email]);
+        AuditLog::record($user->id, 'wali_registered', 'User', $user->id, ['role' => 'wali', 'email' => $user->email, 'relationship_type' => $validated['relationship_type']]);
 
         app(WaliWorkflowService::class)->autoLinkWaliUser($user);
 
@@ -110,9 +110,17 @@ class AuthController extends Controller
     public function login(LoginRequest $request): RedirectResponse
     {
         $credentials = $request->only(['email', 'password']);
+        $throttleKey = $request->throttleKey();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            return back()->withErrors([
+                'email' => __('auth.throttle', ['seconds' => RateLimiter::availableIn($throttleKey)]),
+            ])->onlyInput('email');
+        }
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $user = Auth::user();
+            RateLimiter::clear($throttleKey);
 
             if (! $user->hasVerifiedEmail()) {
                 Auth::logout();
@@ -147,6 +155,8 @@ class AuthController extends Controller
 
             return redirect()->intended(route('dashboard'));
         }
+
+        RateLimiter::hit($throttleKey, 60);
 
         return back()->withErrors([
             'email' => 'The provided credentials do not match our records.',
@@ -219,12 +229,12 @@ class AuthController extends Controller
 
     public function sendResetLinkEmail(Request $request): RedirectResponse
     {
-        $normalizedEmail = strtolower(trim((string) $request->input('email')));
-        $request->merge(['email' => $normalizedEmail]);
-
         $request->validate([
-            'email' => ['required', 'email'],
+            'email' => ['required', 'string', 'email'],
         ]);
+
+        $normalizedEmail = strtolower(trim($request->input('email')));
+        $request->merge(['email' => $normalizedEmail]);
 
         try {
             $status = PasswordBroker::sendResetLink(
@@ -258,14 +268,13 @@ class AuthController extends Controller
 
     public function resetPassword(Request $request): RedirectResponse
     {
-        $normalizedEmail = strtolower(trim((string) $request->input('email')));
-        $request->merge(['email' => $normalizedEmail]);
-
         $request->validate([
-            'token' => ['required'],
-            'email' => ['required', 'email'],
-            'password' => ['required', 'confirmed', Password::defaults()],
+            'token' => ['required', 'string'],
+            'email' => ['required', 'string', 'email'],
+            'password' => ['required', 'string', 'max:72', 'confirmed', Password::defaults()],
         ]);
+
+        $request->merge(['email' => strtolower(trim($request->input('email')))]);
 
         $status = PasswordBroker::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
@@ -317,8 +326,8 @@ class AuthController extends Controller
                 ->with('info', 'Your email address is already verified. Please sign in to your account.');
         }
 
+        // Confirms the inbox only. The "is_verified" identity badge is granted by a moderator after an ID review.
         $user->markEmailAsVerified();
-        $user->update(['is_verified' => true]);
         AuditLog::record($user->id, 'email_verified', 'User', $user->id, ['email' => $user->email]);
 
         if (! $user->is_active) {
@@ -341,6 +350,8 @@ class AuthController extends Controller
      */
     public function resendVerification(Request $request): RedirectResponse
     {
+        $request->validate(['email' => ['nullable', 'string', 'email']]);
+
         $email = $request->input('email') ?: session('registered_email') ?: session('unverified_email');
         $user = Auth::user();
 

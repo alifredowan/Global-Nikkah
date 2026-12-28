@@ -119,7 +119,7 @@ class WaliController extends Controller
             'permission' => $request->permission_level,
         ]);
 
-        return back()->with('success', 'Guardian (Wali) link configured! Communication and interest requests will follow your chosen guardian permission settings (FR-4.3).');
+        return back()->with('success', 'Guardian (Wali) link configured! Communication and interest requests will follow your chosen guardian permission settings.');
     }
 
     public function approveInterest(int $interestId): RedirectResponse

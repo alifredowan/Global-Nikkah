@@ -9,7 +9,7 @@
         <!-- Islamic Header Banner -->
         <div class="text-center space-y-2">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                <span>🛡️</span> Halal Matrimonial Guardianship
+                Halal Matrimonial Guardianship
             </span>
             <p class="font-arabic text-xl sm:text-2xl text-amber-600 dark:text-amber-400 font-medium">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white font-heading">
@@ -56,7 +56,7 @@
 
                     @if($link->seeker->profile?->city || $link->seeker->profile?->country)
                         <p class="text-[11px] text-slate-500 dark:text-slate-500 mt-0.5 flex items-center justify-center sm:justify-start gap-1">
-                            <span>📍</span> {{ $link->seeker->profile->city ? $link->seeker->profile->city . ', ' : '' }}{{ $link->seeker->profile->country ?? '' }}
+                            {{ $link->seeker->profile->city ? $link->seeker->profile->city . ', ' : '' }}{{ $link->seeker->profile->country ?? '' }}
                         </p>
                     @endif
                 </div>
@@ -94,7 +94,7 @@
             <!-- Islamic Sunnah Note -->
             <div class="p-4 rounded-2xl bg-emerald-500/5 border border-emerald-500/20 text-xs text-slate-600 dark:text-slate-400 space-y-1.5">
                 <p class="font-semibold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
-                    <span>📖</span> Hadith on Matrimonial Guardianship
+                    Hadith on Matrimonial Guardianship
                 </p>
                 <p class="italic text-slate-600 dark:text-slate-300">
                     "There is no marriage without a Wali (guardian)." — Sunan Abi Dawud & Jami` at-Tirmidhi
@@ -131,7 +131,7 @@
                     <form action="{{ route('wali.invite.accept', $link->invite_token) }}" method="POST">
                         @csrf
                         <button type="submit" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold text-sm shadow-lg shadow-emerald-900/20 hover:shadow-emerald-900/30 transition-all flex items-center justify-center gap-2 cursor-pointer">
-                            <span>🛡️</span> Accept & Confirm Guardian Connection
+                            Accept & Confirm Guardian Connection
                         </button>
                     </form>
 

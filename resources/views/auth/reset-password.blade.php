@@ -3,23 +3,10 @@
 @section('title', 'Set New Password • Global Nikkah')
 
 @section('content')
-<div class="py-12 sm:py-16 bg-[var(--bg-canvas)] min-h-[calc(100vh-4rem)] flex items-center justify-center">
-    <div class="w-full max-w-md px-4 sm:px-6">
-        <div class="card-ledger pattern-header p-6 sm:p-8 bg-[var(--bg-surface)] border border-[var(--border-default)] shadow-sm">
-
-            <div class="text-center pb-5 mb-5 border-b border-[var(--border-subtle)]">
-                <a href="{{ route('landing') }}" class="inline-block mb-3">
-                    <img src="{{ asset('images/logo.png') }}" alt="Global Nikkah" class="w-12 h-12 rounded-[var(--radius-sm)] object-cover mx-auto border border-[var(--border-default)] shadow-xs">
-                </a>
-                <h1 class="text-2xl font-serif font-bold text-[var(--text-primary)]">Set a new password</h1>
-                <p class="text-xs text-[var(--text-secondary)] mt-1">
-                    Choose a strong, memorable password to secure your matrimonial profile.
-                </p>
-            </div>
-
+<x-auth.shell heading="Set a new password" intro="Use 8 or more characters with upper and lower case letters, a number and a symbol.">
             <!-- Validation Errors -->
             @if ($errors->any())
-                <div class="mb-4 p-3.5 rounded-[var(--radius-sm)] bg-[var(--color-danger-bg)] border border-[var(--color-danger-border)] text-xs text-[var(--color-danger)]">
+                <div class="mb-4 p-3.5 rounded-[var(--radius-sm)] bg-[var(--color-danger-bg)] border border-[var(--color-danger-border)] text-sm text-[var(--color-danger)]">
                     <ul class="list-disc list-inside space-y-1">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -28,26 +15,26 @@
                 </div>
             @endif
 
-            <form action="{{ route('password.update') }}" method="POST" class="space-y-4">
+            <form action="{{ route('password.update') }}" method="POST" class="space-y-5">
                 @csrf
                 <input type="hidden" name="token" value="{{ $token }}">
 
                 <div>
-                    <label for="email" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
+                    <label for="email" class="field-label">
                         Email address
                     </label>
                     <input type="email" id="email" name="email" value="{{ old('email', $email) }}" required autofocus
-                           class="w-full h-11 px-3.5 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none"
+                           class="field-input"
                            placeholder="your.email@example.com">
                 </div>
 
                 <div>
-                    <label for="password" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
+                    <label for="password" class="field-label">
                         New password
                     </label>
                     <div class="relative" x-data="{ showPass: false }">
-                        <input :type="showPass ? 'text' : 'password'" id="password" name="password" required
-                               class="w-full h-11 px-3.5 pr-11 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none"
+                        <input :type="showPass ? 'text' : 'password'" id="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password"
+                               class="field-input pr-12"
                                placeholder="At least 8 characters">
                         <button type="button" @click="showPass = !showPass"
                                 class="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1 cursor-pointer"
@@ -61,12 +48,12 @@
                 </div>
 
                 <div>
-                    <label for="password_confirmation" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
+                    <label for="password_confirmation" class="field-label">
                         Confirm new password
                     </label>
                     <div class="relative" x-data="{ showConfirm: false }">
-                        <input :type="showConfirm ? 'text' : 'password'" id="password_confirmation" name="password_confirmation" required
-                               class="w-full h-11 px-3.5 pr-11 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none"
+                        <input :type="showConfirm ? 'text' : 'password'" id="password_confirmation" name="password_confirmation" required minlength="8" maxlength="72" autocomplete="new-password"
+                               class="field-input pr-12"
                                placeholder="Re-enter password">
                         <button type="button" @click="showConfirm = !showConfirm"
                                 class="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1 cursor-pointer"
@@ -79,16 +66,13 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn-primary w-full text-xs font-bold py-3 mt-2">
-                    Update password &amp; sign in
+                <button type="submit" class="btn-primary w-full mt-2">
+                    Update password
                 </button>
             </form>
 
-            <div class="text-center mt-6 pt-4 text-xs text-[var(--text-muted)] border-t border-[var(--border-subtle)]">
+            <div class="mt-8 pt-6 text-[0.95rem] text-[var(--text-secondary)] border-t border-[var(--border-subtle)]">
                 Back to <a href="{{ route('login') }}" class="font-bold text-[var(--accent-text)] hover:underline">Sign in</a>
             </div>
-
-        </div>
-    </div>
-</div>
+</x-auth.shell>
 @endsection

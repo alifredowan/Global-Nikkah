@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\PlatformSetting;
 use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -43,6 +44,20 @@ class PublicLegalPagesAndFooterTest extends TestCase
         $response->assertSee('Built for');
         $response->assertSee('Surah Ar-Rum');
         $response->assertSee('Wali Chaperoning');
+        $response->assertDontSee('thousands');
+        $response->assertDontSee('Every serious candidate');
+    }
+
+    public function test_safety_page_is_public_and_easy_to_find(): void
+    {
+        $this->get(route('safety'))
+            ->assertOk()
+            ->assertSee('Asks for money, gifts or gift cards')
+            ->assertSee('ID checks are optional')
+            ->assertSee('safety@globalnikah.com');
+
+        $this->get(route('landing'))->assertSee(route('safety'));
+        $this->get(route('contact'))->assertSee(route('safety'));
     }
 
     public function test_contact_and_safety_page_loads_successfully(): void
@@ -101,8 +116,35 @@ class PublicLegalPagesAndFooterTest extends TestCase
         $response->assertSee('data-open-cookie-settings', false);
     }
 
+    public function test_footer_links_match_the_visitor(): void
+    {
+        $celebration = route('marriages.celebration');
+        $wali = User::factory()->create(['role' => 'wali', 'is_active' => true]);
+
+        $this->get(route('contact'))
+            ->assertSee('Begin with bismillah.')
+            ->assertSee(route('register', ['role' => 'wali']))
+            ->assertDontSee($celebration);
+
+        $this->get(route('login'))->assertDontSee('Begin with bismillah.');
+
+        $this->actingAs($wali)->get(route('contact'))
+            ->assertSee('Requests to review')
+            ->assertDontSee('Begin with bismillah.')
+            ->assertDontSee('Your search');
+    }
+
+    public function test_landing_page_hides_member_counts_while_the_community_is_small(): void
+    {
+        User::factory()->count(5)->create(['role' => 'seeker', 'is_active' => true]);
+
+        $this->get(route('landing'))->assertOk()->assertDontSee('Active Seekers')->assertDontSee('ID Verified');
+    }
+
     public function test_landing_page_renders_real_trust_metrics_from_database(): void
     {
+        PlatformSetting::set('landing_stats_minimum_members', 5, 'integer', 'general');
+
         // 5 Seekers: 3 verified, 2 unverified (60% verified rate)
         User::factory()->count(3)->create([
             'role' => 'seeker',

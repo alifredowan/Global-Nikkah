@@ -103,7 +103,7 @@ class WaliEmailApprovalAndVerificationTest extends TestCase
         $this->assertAuthenticatedAs($user);
         $user->refresh();
         $this->assertNotNull($user->email_verified_at);
-        $this->assertTrue($user->is_verified);
+        $this->assertFalse($user->is_verified, 'Confirming an email must not grant the identity badge.');
     }
 
     public function test_login_and_register_pages_render_password_view_toggles(): void

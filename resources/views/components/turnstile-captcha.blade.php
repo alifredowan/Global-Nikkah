@@ -6,6 +6,7 @@
 
 @php
     $siteKey = $siteKey ?? config('services.turnstile.site_key');
+    $usesTestKey = $siteKey === '1x00000000000000000000AA';
 @endphp
 
 @if($enabled && !empty($siteKey))
@@ -28,6 +29,11 @@
              data-action="{{ $action }}"></div>
 
         {{-- Offline / Local Dev Fallback Card (shows only if Cloudflare script blocked or unreachable) --}}
+        @unless($usesTestKey)
+            <p x-show="fallbackVisible" x-cloak role="alert" class="field-error text-center">
+                The security check could not load. Please turn off any content blocker for this page and refresh.
+            </p>
+        @else
         <div x-show="fallbackVisible"
              x-cloak
              style="display: none;"
@@ -48,6 +54,7 @@
             {{-- Disabled unless the fallback is shown, so it never overrides the real Turnstile token --}}
             <input type="hidden" name="cf-turnstile-response" value="" x-ref="fallbackToken" :disabled="!fallbackVisible" disabled>
         </div>
+        @endunless
 
         @error('cf-turnstile-response')
             <p class="text-[11px] text-[var(--color-danger)] text-center mt-1.5 font-medium flex items-center justify-center gap-1">

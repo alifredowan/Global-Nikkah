@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\AuditLog;
 use App\Models\Profile;
 use App\Models\Subscription;
@@ -12,6 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Propaganistas\LaravelPhone\Rules\Phone;
@@ -22,8 +24,14 @@ class AuthController extends Controller
     {
         $maxBirthDate = Carbon::now()->subYears(18)->toDateString();
 
-        $normalizedEmail = strtolower(trim((string) $request->input('email')));
-        $normalizedPhone = $request->filled('phone') ? trim((string) $request->input('phone')) : null;
+        $request->validate([
+            'email' => ['required', 'string'],
+            'phone' => ['nullable', 'string'],
+            'dob' => ['required', 'string'],
+        ]);
+
+        $normalizedEmail = strtolower(trim($request->input('email')));
+        $normalizedPhone = $request->filled('phone') ? trim($request->input('phone')) : null;
 
         $request->merge([
             'email' => $normalizedEmail,
@@ -31,10 +39,11 @@ class AuthController extends Controller
         ]);
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'min:2', 'max:255', RegisterRequest::NAME_PATTERN],
             'email' => [
                 'required',
-                'email',
+                'email:rfc,filter',
+                'max:255',
                 Rule::unique('users', 'email')->where(function ($query) use ($normalizedEmail) {
                     return $query->whereRaw('LOWER(email) = ?', [$normalizedEmail]);
                 }),
@@ -59,10 +68,12 @@ class AuthController extends Controller
 
                 if ($parsed->gt(Carbon::now()->subYears(18)->startOfDay())) {
                     $fail('You must be at least 18 years old to register.');
+                } elseif ($parsed->lt(Carbon::now()->subYears(100)->startOfDay())) {
+                    $fail('Please check the year of your date of birth.');
                 }
             }],
             'marital_status' => ['required', 'in:never_married,divorced,widowed,annulled'],
-            'password' => ['required', Password::defaults()],
+            'password' => ['required', 'string', 'max:72', Password::defaults()],
         ], [
             'email.unique' => 'An account with this email address already exists. Please sign in or use forgot password.',
         ]);
@@ -110,22 +121,33 @@ class AuthController extends Controller
 
     public function login(Request $request): JsonResponse
     {
-        $normalizedEmail = strtolower(trim((string) $request->input('email')));
-        $request->merge(['email' => $normalizedEmail]);
-
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'password' => ['required', 'string', 'max:255'],
         ]);
+
+        $normalizedEmail = strtolower(trim($credentials['email']));
+        $throttleKey = 'api-login-failures:'.sha1($normalizedEmail.'|'.$request->ip());
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => __('auth.throttle', ['seconds' => RateLimiter::availableIn($throttleKey)]),
+            ], 429);
+        }
 
         $user = User::whereRaw('LOWER(email) = ?', [$normalizedEmail])->first();
 
         if (! $user || ! Hash::check($credentials['password'], $user->password)) {
+            RateLimiter::hit($throttleKey, 60);
+
             return response()->json([
                 'status' => 'error',
                 'message' => 'Invalid email or password',
             ], 401);
         }
+
+        RateLimiter::clear($throttleKey);
 
         if (! $user->hasVerifiedEmail()) {
             return response()->json([

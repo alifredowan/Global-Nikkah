@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $targetUser->name }} - Islamic Matrimonial Biodata | Global Nikkah</title>
@@ -36,7 +37,7 @@
         <div class="flex items-center gap-2">
             <span class="text-xs text-slate-500 font-medium">Ready for Family & Wali Consultation</span>
             <button onclick="window.print()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs shadow-md transition cursor-pointer">
-                <span>🖨️</span> Print / Save as PDF
+                Print / Save as PDF
             </button>
         </div>
     </div>
@@ -89,21 +90,21 @@
                     </h1>
                     @if($targetUser->is_verified)
                         <span class="inline-flex items-center gap-1 text-[11px] font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200 self-center sm:self-auto">
-                            ✓ Verified Candidate
+                            ✓ ID verified
                         </span>
                     @endif
                 </div>
 
                 <p class="text-xs text-slate-600 font-medium">
                     {{ $targetUser->age }} Years Old • {{ ucfirst($targetUser->gender) }} •
-                    <span class="capitalize">{{ str_replace('_', ' ', $targetUser->marital_status ?? 'Single') }}</span>
+                    <span class="capitalize">{{ str_replace('_', ' ', $targetUser->marital_status ?? 'not specified') }}</span>
                     @if($profile->height_cm)
                         • {{ $profile->height_cm }} cm ({{ floor($profile->height_cm / 30.48) }}'{{ round(($profile->height_cm / 2.54) % 12) }}")
                     @endif
                 </p>
 
                 <p class="text-xs text-slate-600">
-                    📍 <strong>Location:</strong> {{ $profile->city ? $profile->city . ', ' : '' }}{{ $profile->country ?? 'Not specified' }}
+                    <strong>Location:</strong> {{ $profile->locationLabel() }}
                     @if($profile->citizenship)
                         (Citizenship: {{ $profile->citizenship }})
                     @endif
@@ -120,40 +121,40 @@
         <!-- Section 1: Islamic Practice & Deen Alignment -->
         <div class="space-y-3">
             <h2 class="text-sm font-extrabold text-emerald-950 font-heading uppercase tracking-wider flex items-center gap-2 border-b border-slate-200 pb-2">
-                <span>🕌</span> 1. Religious Practice & Deen Alignment
+                1. Religious Practice & Deen Alignment
             </h2>
 
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                 <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                     <span class="text-slate-500 block text-[10px] uppercase font-bold">Sect / Madhhab</span>
-                    <span class="font-bold text-slate-900">{{ $profile->sect_madhhab ?? 'Sunni' }}</span>
+                    <span class="font-bold text-slate-900">{{ $profile->describe('sect_madhhab') }}</span>
                 </div>
                 <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                     <span class="text-slate-500 block text-[10px] uppercase font-bold">Daily Prayer</span>
-                    <span class="font-bold text-emerald-800">{{ str_replace('_', ' ', $profile->prayer_frequency ?? 'Practicing') }}</span>
+                    <span class="font-bold text-emerald-800">{{ $profile->describe('prayer_frequency') }}</span>
                 </div>
                 <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                     <span class="text-slate-500 block text-[10px] uppercase font-bold">Halal Diet</span>
-                    <span class="font-bold text-slate-900">{{ str_replace('_', ' ', $profile->halal_dietary_adherence ?? 'Strict Halal') }}</span>
+                    <span class="font-bold text-slate-900">{{ $profile->describe('halal_dietary_adherence') }}</span>
                 </div>
                 <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                     <span class="text-slate-500 block text-[10px] uppercase font-bold">Quran Literacy</span>
-                    <span class="font-bold text-slate-900">{{ str_replace('_', ' ', $profile->quran_knowledge ?? 'Regular Recitation') }}</span>
+                    <span class="font-bold text-slate-900">{{ $profile->describe('quran_knowledge') }}</span>
                 </div>
                 @if($targetUser->gender === 'female')
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                         <span class="text-slate-500 block text-[10px] uppercase font-bold">Hijab / Modesty</span>
-                        <span class="font-bold text-slate-900">{{ str_replace('_', ' ', $profile->hijab_niqab_practice ?? 'Practicing Hijab') }}</span>
+                        <span class="font-bold text-slate-900">{{ $profile->describe('hijab_niqab_practice') }}</span>
                     </div>
                 @else
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                         <span class="text-slate-500 block text-[10px] uppercase font-bold">Sunnah Beard</span>
-                        <span class="font-bold text-slate-900">{{ str_replace('_', ' ', $profile->beard_practice ?? 'Practicing Beard') }}</span>
+                        <span class="font-bold text-slate-900">{{ $profile->describe('beard_practice') }}</span>
                     </div>
                 @endif
                 <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                     <span class="text-slate-500 block text-[10px] uppercase font-bold">Mosque Attendance</span>
-                    <span class="font-bold text-slate-900">{{ str_replace('_', ' ', $profile->mosque_attendance ?? 'Regular') }}</span>
+                    <span class="font-bold text-slate-900">{{ $profile->describe('mosque_attendance') }}</span>
                 </div>
             </div>
         </div>
@@ -161,29 +162,29 @@
         <!-- Section 2: Education & Profession -->
         <div class="space-y-3">
             <h2 class="text-sm font-extrabold text-emerald-950 font-heading uppercase tracking-wider flex items-center gap-2 border-b border-slate-200 pb-2">
-                <span>🎓</span> 2. Education & Profession
+                2. Education & Profession
             </h2>
 
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                 <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                     <span class="text-slate-500 block text-[10px] uppercase font-bold">Education Level</span>
-                    <span class="font-bold text-slate-900">{{ $profile->education_level ?? 'Graduate' }}</span>
+                    <span class="font-bold text-slate-900">{{ $profile->describe('education_level') }}</span>
                 </div>
                 <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                     <span class="text-slate-500 block text-[10px] uppercase font-bold">Profession</span>
-                    <span class="font-bold text-slate-900">{{ $profile->profession ?? 'Professional' }}</span>
+                    <span class="font-bold text-slate-900">{{ $profile->describe('profession') }}</span>
                 </div>
                 <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                     <span class="text-slate-500 block text-[10px] uppercase font-bold">Employment Type</span>
-                    <span class="font-bold text-slate-900">{{ str_replace('_', ' ', $profile->employment_type ?? 'Full-time') }}</span>
+                    <span class="font-bold text-slate-900">{{ $profile->describe('employment_type') }}</span>
                 </div>
                 <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                     <span class="text-slate-500 block text-[10px] uppercase font-bold">Mother Tongue</span>
-                    <span class="font-bold text-slate-900">{{ $profile->mother_tongue ?? 'English' }}</span>
+                    <span class="font-bold text-slate-900">{{ $profile->describe('mother_tongue') }}</span>
                 </div>
                 <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                     <span class="text-slate-500 block text-[10px] uppercase font-bold">Family Structure Desired</span>
-                    <span class="font-bold text-slate-900">{{ str_replace('_', ' ', $profile->desired_family_structure ?? 'Nuclear or Extended') }}</span>
+                    <span class="font-bold text-slate-900">{{ $profile->describe('desired_family_structure') }}</span>
                 </div>
             </div>
         </div>
@@ -191,25 +192,25 @@
         <!-- Section 3: Family Background -->
         <div class="space-y-3">
             <h2 class="text-sm font-extrabold text-emerald-950 font-heading uppercase tracking-wider flex items-center gap-2 border-b border-slate-200 pb-2">
-                <span>🏡</span> 3. Family Background
+                3. Family Background
             </h2>
 
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                 <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                     <span class="text-slate-500 block text-[10px] uppercase font-bold">Parents' Status</span>
-                    <span class="font-bold text-slate-900">{{ $profile->parents_status ?? 'Living together' }}</span>
+                    <span class="font-bold text-slate-900">{{ $profile->describe('parents_status') }}</span>
                 </div>
                 <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                     <span class="text-slate-500 block text-[10px] uppercase font-bold">Parents' Occupation</span>
-                    <span class="font-bold text-slate-900">{{ $profile->parents_occupation ?? 'Respected family' }}</span>
+                    <span class="font-bold text-slate-900">{{ $profile->describe('parents_occupation') }}</span>
                 </div>
                 <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                     <span class="text-slate-500 block text-[10px] uppercase font-bold">Siblings Count</span>
-                    <span class="font-bold text-slate-900">{{ $profile->siblings_count ?? 'Not specified' }}</span>
+                    <span class="font-bold text-slate-900">{{ $profile->describe('siblings_count') }}</span>
                 </div>
                 <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                     <span class="text-slate-500 block text-[10px] uppercase font-bold">Family Religiosity</span>
-                    <span class="font-bold text-slate-900">{{ str_replace('_', ' ', $profile->family_religiosity ?? 'Practicing Sunni') }}</span>
+                    <span class="font-bold text-slate-900">{{ $profile->describe('family_religiosity') }}</span>
                 </div>
             </div>
         </div>
@@ -220,7 +221,7 @@
         @endphp
         <div class="space-y-3">
             <h2 class="text-sm font-extrabold text-emerald-950 font-heading uppercase tracking-wider flex items-center gap-2 border-b border-slate-200 pb-2">
-                <span>💍</span> 4. Desired Partner Preferences
+                4. Desired Partner Preferences
             </h2>
 
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
@@ -232,11 +233,11 @@
                 </div>
                 <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                     <span class="text-slate-500 block text-[10px] uppercase font-bold">Preferred Sect</span>
-                    <span class="font-bold text-slate-900">{{ $prefs['preferred_sect'] ?? 'Practicing Muslim' }}</span>
+                    <span class="font-bold text-slate-900">{{ $prefs['preferred_sect'] ?? 'No preference given' }}</span>
                 </div>
                 <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                     <span class="text-slate-500 block text-[10px] uppercase font-bold">Preferred Location</span>
-                    <span class="font-bold text-slate-900">{{ $prefs['preferred_location'] ?? 'Open / Same country' }}</span>
+                    <span class="font-bold text-slate-900">{{ $prefs['preferred_location'] ?? 'No preference given' }}</span>
                 </div>
             </div>
         </div>
@@ -244,7 +245,7 @@
         <!-- Section 5: Islamic Guardian (Wali) Information -->
         <div class="space-y-3">
             <h2 class="text-sm font-extrabold text-emerald-950 font-heading uppercase tracking-wider flex items-center gap-2 border-b border-slate-200 pb-2">
-                <span>🛡️</span> 5. Guardian (Wali) & Communication Protocol
+                5. Guardian (Wali) & Communication Protocol
             </h2>
 
             @if($activeWaliLink)

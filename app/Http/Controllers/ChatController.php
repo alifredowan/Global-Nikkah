@@ -246,7 +246,7 @@ class ChatController extends Controller
                 ]);
             }
 
-            return back()->with('warning', 'Notice: Global Nikkah privacy filters detected potential contact information or prohibited keywords ('.$scanResult['flag_reason'].'). Sharing external contacts before platform verification is restricted (FR-4.4).');
+            return back()->with('warning', 'Notice: Global Nikkah privacy filters detected potential contact information or prohibited keywords ('.$scanResult['flag_reason'].'). Sharing external contacts before platform verification is restricted.');
         }
 
         if ($request->wantsJson() || $request->ajax()) {
@@ -303,7 +303,7 @@ class ChatController extends Controller
             'reason' => $request->reason,
         ]);
 
-        return back()->with('success', 'User report submitted to platform moderation team (FR-4.6, 7.2). We will review this report within 24 hours.');
+        return back()->with('success', 'User report submitted to platform moderation team. We will review this report within 24 hours.');
     }
 
     /**

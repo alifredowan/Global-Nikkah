@@ -82,6 +82,6 @@ class ExampleTest extends TestCase
         $response2->assertOk();
         $response2->assertSee('Yusuf');
         $response2->assertDontSee('Yusuf Testing');
-        $response2->assertSee('Deen Verified');
+        $response2->assertSee('Self-guided');
     }
 }

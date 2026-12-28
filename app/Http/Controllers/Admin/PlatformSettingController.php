@@ -53,7 +53,7 @@ class PlatformSettingController extends Controller
 
         AuditLog::record(Auth::id(), 'platform_settings_updated');
 
-        return back()->with('success', 'Platform policy parameters updated successfully (FR-7.3).');
+        return back()->with('success', 'Platform policy parameters updated successfully.');
     }
 
     public function updateCaptcha(Request $request): RedirectResponse
@@ -236,4 +236,3 @@ class PlatformSettingController extends Controller
         return back();
     }
 }
-

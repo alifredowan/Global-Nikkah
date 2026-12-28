@@ -3,7 +3,23 @@
 @section('title', $targetUser->name . ' • Candidate Biodata • Global Nikkah')
 
 @section('content')
-<div class="py-8 sm:py-12 bg-[var(--bg-canvas)] min-h-screen pb-24 sm:pb-12">
+@php
+    $partnerPreferences = $profile->partner_preferences ?? [];
+    $preferredAge = match (true) {
+        filled($partnerPreferences['age_min'] ?? null) && filled($partnerPreferences['age_max'] ?? null) => "{$partnerPreferences['age_min']} to {$partnerPreferences['age_max']} years",
+        filled($partnerPreferences['age_min'] ?? null) => "{$partnerPreferences['age_min']} years or older",
+        filled($partnerPreferences['age_max'] ?? null) => "Up to {$partnerPreferences['age_max']} years",
+        default => 'No preference given',
+    };
+    $firstName = $targetUser->first_name ?: $targetUser->name;
+    $openingLines = array_filter([
+        "Assalamu alaikum {$firstName}. I read your profile and would like to get to know you for marriage, in sha Allah.",
+        $profile->profession ? "Assalamu alaikum. How did you come to work as a ".Str::lower($profile->profession).", and what do you value most about it?" : null,
+        'Assalamu alaikum. What does a peaceful home look like to you?',
+        'Assalamu alaikum. How would you like our families to be involved?',
+    ]);
+@endphp
+<div class="py-8 sm:py-12 bg-[var(--bg-canvas)] min-h-screen pb-28 sm:pb-12">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
         <!-- Back Link & Breadcrumb -->
@@ -18,45 +34,30 @@
         <!-- PROFILE HEADER LEDGER                                     -->
         <!-- ========================================================= -->
         <div class="card-ledger overflow-hidden bg-[var(--bg-surface)]">
-            <!-- Atmospheric Pattern Strip -->
-            <div class="h-24 sm:h-28 pattern-header border-b border-[var(--border-subtle)] relative flex items-center justify-end px-6">
-                @if($compatibilityScore)
-                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-[var(--radius-sm)] bg-[var(--bg-surface)] border border-[var(--border-default)] text-xs font-bold text-[var(--accent-text)] shadow-xs">
-                        <svg class="w-3.5 h-3.5 text-[var(--accent-primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                        <span>Deen Alignment: {{ $compatibilityScore }}%</span>
-                    </div>
-                @endif
-            </div>
+            <div class="night-surface h-28 sm:h-32"></div>
 
             <div class="px-6 pb-6 pt-0 relative">
-                <div class="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 -mt-12 sm:-mt-14 mb-6">
+                <div class="mb-6 flex flex-col gap-5">
                     <!-- Signature Detail: Mihrab Arch Portrait -->
-                    <div class="flex items-end gap-4">
-                        <div class="mihrab-arch w-24 h-32 sm:w-28 sm:h-36 overflow-hidden border-2 border-[var(--bg-surface)] bg-[var(--neutral-900)] shadow-md relative shrink-0">
-                            @if($profile->primaryPhoto)
-                                <img src="{{ $profile->primaryPhoto->displayUrl() }}" alt="{{ $targetUser->name }}"
-                                     class="w-full h-full object-cover {{ $isPhotoVisible ? '' : 'photo-blur' }}"
-                                     loading="lazy">
-                            @else
-                                <div class="w-full h-full flex items-center justify-center bg-[var(--neutral-800)] text-[var(--neutral-300)] font-serif text-3xl">
-                                    {{ substr($targetUser->name, 0, 1) }}
-                                </div>
-                            @endif
+                    <div class="flex flex-col gap-4 sm:flex-row">
+                        <div class="mihrab-arch relative -mt-20 h-44 w-36 shrink-0 overflow-hidden border-4 border-[var(--bg-surface)] sm:-mt-24 sm:h-52 sm:w-40">
+                            <x-candidate.portrait :profile="$profile" :name="$targetUser->name" :blurred="! $isPhotoVisible" />
 
-                            @if(!$isPhotoVisible)
-                                <div class="absolute inset-0 flex items-center justify-center bg-black/55 text-[10px] text-white font-semibold text-center px-2">
+                            @if(! $isPhotoVisible && $profile->primaryPhoto)
+                                <div class="absolute inset-x-0 bottom-0 bg-black/65 px-2 py-1.5 text-center text-xs font-medium text-white">
                                     <span>Photo blurred</span>
                                 </div>
                             @endif
                         </div>
 
-                        <div class="pb-1">
+                        <div class="flex flex-1 flex-wrap items-start justify-between gap-4 sm:pt-5">
+                            <div class="min-w-0">
                             <div class="flex items-center gap-2 flex-wrap">
-                                <h1 class="text-2xl sm:text-3xl font-serif font-bold text-[var(--text-primary)]">{{ $targetUser->name }}</h1>
+                                <h1 class="text-3xl sm:text-4xl">{{ $targetUser->name }}</h1>
                                 @if($targetUser->is_verified)
                                     <span class="badge-verified">
                                         <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
-                                        <span>Verified Candidate</span>
+                                        <span>ID verified</span>
                                     </span>
                                 @endif
                                 @if($targetUser->isPro())
@@ -65,15 +66,18 @@
                                     </span>
                                 @endif
                             </div>
-                            <p class="text-xs text-[var(--text-secondary)] mt-1">
-                                {{ $targetUser->age }} years &bull; {{ $profile->city ?: 'District flexible' }}, {{ $profile->country ?: '' }} &bull;
-                                <span class="capitalize">{{ str_replace('_', ' ', $targetUser->marital_status ?? 'Single') }}</span>
+                            <p class="mt-2 text-[var(--text-secondary)]">
+                                {{ $targetUser->age ? $targetUser->age.' years' : 'Age not specified' }} &middot; {{ $profile->locationLabel() }} &middot; {{ ucfirst(str_replace('_', ' ', $targetUser->marital_status ?? 'marital status not specified')) }}
                             </p>
+                            </div>
+                            @if($compatibilityScore)
+                                <x-match-ring :score="$compatibilityScore" size="h-16 w-16" />
+                            @endif
                         </div>
                     </div>
 
                     <!-- Header Secondary Actions: Shortlist, Biodata, Block -->
-                    <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto justify-start sm:justify-end">
+                    <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto">
                         @php $isBookmarked = $isBookmarked ?? false; @endphp
                         <form action="{{ route('bookmarks.toggle', $targetUser->id) }}" method="POST" class="inline">
                             @csrf
@@ -187,6 +191,20 @@
             </div>
         </div>
 
+        @if($compatibilityHighlights)
+            <section class="card-ledger p-6 sm:p-8" aria-labelledby="common-ground">
+                <h2 id="common-ground" class="text-2xl">What you have in common</h2>
+                <ul class="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+                    @foreach($compatibilityHighlights as $highlight)
+                        <li class="border-t border-[var(--border-default)] pt-4">
+                            <strong class="block font-semibold text-[var(--accent-text)]">{{ $highlight['label'] }}</strong>
+                            <span class="text-[0.95rem] text-[var(--text-secondary)]">{{ $highlight['detail'] }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
         <!-- Incoming Interest Notification -->
         @if($existingInterest && $existingInterest->status === 'pending' && $existingInterest->recipient_id === Auth::id())
             <div class="card-ledger p-5 bg-[var(--accent-subtle)] border-[var(--accent-border)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -246,8 +264,7 @@
 
             <!-- Section 1: Demographics & Identity -->
             <section class="def-section">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--secondary-text)] block">Section 1</span>
-                <h2 class="text-base font-serif font-bold text-[var(--text-primary)] mb-3">
+                <h2 class="text-xl mb-3">
                     Identity &amp; Background
                 </h2>
                 <dl class="divide-y divide-[var(--border-subtle)]">
@@ -265,16 +282,16 @@
                     </div>
                     <div class="def-row">
                         <dt class="def-term">Height</dt>
-                        <dd class="def-desc">{{ $profile->height ? round($profile->height / 30.48, 1) . ' ft (' . $profile->height . ' cm)' : 'Not specified' }}</dd>
+                        <dd class="def-desc">{{ $profile->height_cm ? sprintf('%d cm (%d ft %d in)', $profile->height_cm, intdiv((int) round($profile->height_cm / 2.54), 12), (int) round($profile->height_cm / 2.54) % 12) : 'Not specified' }}</dd>
                     </div>
                     <div class="def-row">
                         <dt class="def-term">Location</dt>
-                        <dd class="def-desc">{{ $profile->city ?: 'District flexible' }}, {{ $profile->country ?: '' }}</dd>
+                        <dd class="def-desc">{{ $profile->locationLabel() }}</dd>
                     </div>
                     @if($profile->bio)
                         <div class="def-row">
                             <dt class="def-term">Personal Bio</dt>
-                            <dd class="def-desc text-xs leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">{{ $profile->bio }}</dd>
+                            <dd class="def-desc leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">{{ $profile->bio }}</dd>
                         </div>
                     @endif
                 </dl>
@@ -282,71 +299,68 @@
 
             <!-- Section 2: Islamic Practice -->
             <section class="def-section">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--secondary-text)] block">Section 2</span>
-                <h2 class="text-base font-serif font-bold text-[var(--text-primary)] mb-3">
+                <h2 class="text-xl mb-3">
                     Islamic Practice &amp; Deen
                 </h2>
                 <dl class="divide-y divide-[var(--border-subtle)]">
                     <div class="def-row">
                         <dt class="def-term">Sect / Madhhab</dt>
-                        <dd class="def-desc">{{ $profile->sect_madhhab ?: 'Sunni' }}</dd>
+                        <dd class="def-desc">{{ $profile->describe('sect_madhhab') }}</dd>
                     </div>
                     <div class="def-row">
                         <dt class="def-term">Daily Salah (Prayer)</dt>
-                        <dd class="def-desc">{{ str_replace('_', ' ', $profile->prayer_frequency ?: '5x Daily Prayer') }}</dd>
+                        <dd class="def-desc">{{ $profile->describe('prayer_frequency') }}</dd>
                     </div>
                     @if($targetUser->gender === 'female')
                         <div class="def-row">
                             <dt class="def-term">Hijab / Modesty</dt>
-                            <dd class="def-desc">{{ ucfirst(str_replace('_', ' ', $profile->hijab_niqab_practice ?: 'Observes Modesty')) }}</dd>
+                            <dd class="def-desc">{{ $profile->describe('hijab_niqab_practice') }}</dd>
                         </div>
                     @else
                         <div class="def-row">
                             <dt class="def-term">Sunnah Beard</dt>
-                            <dd class="def-desc">{{ ucfirst(str_replace('_', ' ', $profile->beard_practice ?: 'Maintained')) }}</dd>
+                            <dd class="def-desc">{{ $profile->describe('beard_practice') }}</dd>
                         </div>
                     @endif
                     <div class="def-row">
                         <dt class="def-term">Qur'an Knowledge</dt>
-                        <dd class="def-desc">{{ ucfirst(str_replace('_', ' ', $profile->quran_knowledge ?: 'Fluent Reciter')) }}</dd>
+                        <dd class="def-desc">{{ $profile->describe('quran_knowledge') }}</dd>
                     </div>
                     <div class="def-row">
                         <dt class="def-term">Halal Diet</dt>
-                        <dd class="def-desc">{{ ucfirst(str_replace('_', ' ', $profile->halal_dietary_adherence ?: 'Strictly Halal')) }}</dd>
+                        <dd class="def-desc">{{ $profile->describe('halal_dietary_adherence') }}</dd>
                     </div>
                     <div class="def-row">
                         <dt class="def-term">Mosque Attendance</dt>
-                        <dd class="def-desc">{{ ucfirst(str_replace('_', ' ', $profile->mosque_attendance ?: 'Weekly Jummah')) }}</dd>
+                        <dd class="def-desc">{{ $profile->describe('mosque_attendance') }}</dd>
                     </div>
                 </dl>
             </section>
 
             <!-- Section 3: Education & Career -->
             <section class="def-section">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--secondary-text)] block">Section 3</span>
-                <h2 class="text-base font-serif font-bold text-[var(--text-primary)] mb-3">
+                <h2 class="text-xl mb-3">
                     Education &amp; Profession
                 </h2>
                 <dl class="divide-y divide-[var(--border-subtle)]">
                     <div class="def-row">
                         <dt class="def-term">Education</dt>
-                        <dd class="def-desc">{{ $profile->education_level ?: 'University Graduate' }}</dd>
+                        <dd class="def-desc">{{ $profile->describe('education_level') }}</dd>
                     </div>
                     <div class="def-row">
                         <dt class="def-term">Occupation</dt>
-                        <dd class="def-desc">{{ $profile->occupation ?: ($profile->profession ?: 'Professional') }}</dd>
+                        <dd class="def-desc">{{ $profile->describe('profession') }}</dd>
                     </div>
                     <div class="def-row">
                         <dt class="def-term">Employment Status</dt>
-                        <dd class="def-desc">{{ $profile->employment_status ?: 'Employed' }}</dd>
+                        <dd class="def-desc">{{ $profile->describe('employment_type') }}</dd>
                     </div>
                 </dl>
             </section>
 
             <!-- Section 4: Family Context -->
             <section class="def-section">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--secondary-text)] block">Section 4</span>
-                <h2 class="text-base font-serif font-bold text-[var(--text-primary)] mb-3">
+                <h2 class="text-xl mb-3">
                     Family Context &amp; Guardian
                 </h2>
                 <dl class="divide-y divide-[var(--border-subtle)]">
@@ -362,29 +376,24 @@
                     @endif
                     <div class="def-row">
                         <dt class="def-term">Family Practice</dt>
-                        <dd class="def-desc">{{ ucfirst(str_replace('_', ' ', $profile->family_religiosity ?? 'Practicing')) }}</dd>
+                        <dd class="def-desc">{{ $profile->describe('family_religiosity') }}</dd>
                     </div>
                 </dl>
             </section>
 
             <!-- Section 5: Partner Expectations -->
             <section class="def-section">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--secondary-text)] block">Section 5</span>
-                <h2 class="text-base font-serif font-bold text-[var(--text-primary)] mb-3">
+                <h2 class="text-xl mb-3">
                     Partner Expectations
                 </h2>
                 <dl class="divide-y divide-[var(--border-subtle)]">
                     <div class="def-row">
                         <dt class="def-term">Preferred Age Range</dt>
-                        <dd class="def-desc">{{ $profile->partner_age_min ?? '18' }} to {{ $profile->partner_age_max ?? '40' }} years</dd>
-                    </div>
-                    <div class="def-row">
-                        <dt class="def-term">Marital Status</dt>
-                        <dd class="def-desc capitalize">{{ str_replace('_', ' ', $profile->partner_marital_status ?? 'Any status open') }}</dd>
+                        <dd class="def-desc">{{ $preferredAge }}</dd>
                     </div>
                     <div class="def-row">
                         <dt class="def-term">Location Preference</dt>
-                        <dd class="def-desc">{{ $profile->partner_location ?? 'Open to relocation with family consent' }}</dd>
+                        <dd class="def-desc">{{ $partnerPreferences['preferred_location'] ?? 'No preference given' }}</dd>
                     </div>
                 </dl>
             </section>
@@ -405,7 +414,7 @@
 <!-- ========================================================= -->
 <!-- MOBILE-FIRST STICKY BOTTOM ACTION BAR (48px TOUCH TARGET) -->
 <!-- ========================================================= -->
-<div class="fixed bottom-0 inset-x-0 sm:hidden z-40 bg-[var(--bg-surface)] border-t border-[var(--border-default)] p-3 shadow-lg flex items-center justify-between gap-3">
+<div class="fixed inset-x-0 bottom-14 z-30 sm:hidden bg-[var(--bg-surface)] border-t border-[var(--border-default)] p-3 shadow-lg flex items-center justify-between gap-3">
     @if($conversation || ($existingInterest && $existingInterest->status === 'accepted'))
         <a href="{{ $conversation ? route('chat.show', $conversation->id) : route('chat.user', $targetUser->id) }}" class="btn-primary flex-1 text-sm font-bold h-12 flex items-center justify-center gap-2">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
@@ -418,11 +427,20 @@
                 <input type="hidden" name="action" value="accept">
                 <button type="submit" class="btn-primary flex-1 text-sm font-bold h-12">Accept</button>
             </form>
+            <form action="{{ route('interests.respond', $existingInterest->id) }}" method="POST">
+                @csrf
+                <input type="hidden" name="action" value="decline">
+                <button type="submit" class="btn-secondary h-12">Decline</button>
+            </form>
         @else
             <span class="text-xs text-[var(--secondary-text)] font-semibold text-center flex-1 py-3">
                 Interest Sent &bull; Awaiting Reply
             </span>
         @endif
+    @elseif($existingInterest)
+        <span class="flex-1 py-3 text-center text-sm font-semibold text-[var(--text-secondary)]">
+            {{ $existingInterest->status === 'pending_wali' ? 'Awaiting guardian approval' : 'Interest '.str_replace('_', ' ', $existingInterest->status) }}
+        </span>
     @else
         <button type="button" onclick="document.getElementById('sendInterestModal').classList.remove('hidden')" class="btn-primary flex-1 text-sm font-bold h-12 flex items-center justify-center gap-2">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
@@ -442,7 +460,7 @@
 <!-- SEND INTEREST MODAL                                       -->
 <!-- ========================================================= -->
 <div id="sendInterestModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-    <div class="card-ledger max-w-md w-full p-6 sm:p-7 bg-[var(--bg-surface)] shadow-2xl space-y-4">
+    <div class="card-ledger max-h-[90vh] max-w-lg w-full overflow-y-auto p-6 sm:p-7 space-y-4">
         <div>
             <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--secondary-text)] block">Matrimonial Etiquette</span>
             <h3 class="text-xl font-serif font-bold text-[var(--text-primary)] mt-0.5">Express Halal Interest</h3>
@@ -457,11 +475,18 @@
 
         <form action="{{ route('interests.send', $targetUser->id) }}" method="POST" class="space-y-4">
             @csrf
-            <div>
-                <label for="interest_note" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Optional Introductory Note</label>
-                <textarea id="interest_note" name="note" rows="3"
-                          class="w-full p-3 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none leading-relaxed"
-                          placeholder="Assalamu Alaikum, I have reviewed your biodata and share similar values regarding deen and family life..."></textarea>
+            <div x-data="{ note: '', lines: @js(array_values($openingLines)) }">
+                <label for="interest_note" class="field-label">Your first message <span class="font-normal text-[var(--text-muted)]">(optional)</span></label>
+                <textarea id="interest_note" name="note" rows="4" maxlength="1000" x-model="note"
+                          class="field-input"></textarea>
+                <p class="field-hint" id="opening-lines">Not sure how to begin? Pick a line and make it your own.</p>
+                <div class="mt-2 space-y-2" role="group" aria-labelledby="opening-lines">
+                    <template x-for="line in lines" :key="line">
+                        <button type="button" @click="note = line; $nextTick(() => document.getElementById('interest_note').focus())"
+                                class="block w-full cursor-pointer rounded-[var(--radius-sm)] border border-[var(--border-default)] px-3 py-2.5 text-left text-sm text-[var(--text-secondary)] hover:border-[var(--accent-primary)]"
+                                :class="note === line && 'border-[var(--accent-primary)] bg-[var(--accent-subtle)]'" x-text="line"></button>
+                    </template>
+                </div>
             </div>
 
             <div class="flex items-center justify-end gap-2 pt-1">
@@ -476,7 +501,7 @@
 <!-- REPORT CANDIDATE MODAL                                    -->
 <!-- ========================================================= -->
 <div id="reportModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-    <div class="card-ledger max-w-md w-full p-6 sm:p-7 bg-[var(--bg-surface)] shadow-2xl space-y-4">
+    <div class="card-ledger max-h-[90vh] max-w-lg w-full overflow-y-auto p-6 sm:p-7 space-y-4">
         <div>
             <h3 class="text-xl font-serif font-bold text-[var(--text-primary)]">Report Candidate Conduct</h3>
             <p class="text-xs text-[var(--text-secondary)] mt-1.5 leading-relaxed">Reports are reviewed confidentially by trained female and male moderation staff.</p>
@@ -489,8 +514,10 @@
             <div>
                 <label for="report_reason" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Reason for Report</label>
                 <select id="report_reason" name="reason" required class="w-full h-11 px-3 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs outline-none">
+                    <option value="">Select a reason</option>
                     <option value="inappropriate_language">Inappropriate or disrespectful language</option>
                     <option value="harassment">Harassment or undue pressure</option>
+                    <option value="money_request">Asked for money or gifts</option>
                     <option value="fake_profile">Suspicious or misleading profile details</option>
                     <option value="external_solicitation">Commercial solicitation or spam</option>
                     <option value="contact_sharing_violation">Unauthorized phone number sharing</option>
@@ -504,9 +531,17 @@
 
             <div class="flex items-center justify-end gap-2 pt-1">
                 <button type="button" onclick="document.getElementById('reportModal').classList.add('hidden')" class="btn-secondary text-xs">Cancel</button>
-                <button type="submit" class="btn-primary text-xs font-bold bg-[var(--color-danger)] text-white hover:bg-[var(--color-danger)]">Submit Report</button>
+                <button type="submit" class="btn-primary text-xs font-bold bg-[#991b1b] text-white hover:bg-[#991b1b]">Submit Report</button>
             </div>
         </form>
     </div>
 </div>
+
+<script>
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            ['sendInterestModal', 'reportModal'].forEach((id) => document.getElementById(id).classList.add('hidden'));
+        }
+    });
+</script>
 @endsection

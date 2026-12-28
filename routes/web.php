@@ -13,6 +13,7 @@ use App\Http\Controllers\MarriageController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\PhotoController;
+use App\Http\Controllers\PlaceController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfileVisitorController;
 use App\Http\Controllers\SettingsController;
@@ -29,6 +30,10 @@ Route::get('/cookie-policy', [LandingController::class, 'cookiePolicy'])->name('
 Route::get('/terms', [LandingController::class, 'terms'])->name('terms');
 Route::get('/about', [LandingController::class, 'about'])->name('about');
 Route::get('/contact', [LandingController::class, 'contact'])->name('contact');
+Route::get('/muslim-marriage', [PlaceController::class, 'index'])->name('places.index');
+Route::get('/muslim-marriage/{country}', [PlaceController::class, 'country'])->name('places.country');
+Route::get('/muslim-marriage/{country}/{city}', [PlaceController::class, 'city'])->name('places.city');
+Route::get('/safety', [LandingController::class, 'safety'])->name('safety');
 Route::get('/how-it-works', [LandingController::class, 'howItWorks'])->name('how-it-works');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots.txt');
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');

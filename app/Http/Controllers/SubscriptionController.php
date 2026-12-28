@@ -435,6 +435,6 @@ class SubscriptionController extends Controller
         $user = Auth::user();
         $subscriptionService->cancelSubscription($user);
 
-        return redirect()->route('subscription.pricing')->with('info', 'Your subscription has been cancelled and downgraded to the Free tier (FR-5.4).');
+        return redirect()->route('subscription.pricing')->with('info', 'Your subscription has been cancelled and downgraded to the Free tier.');
     }
 }

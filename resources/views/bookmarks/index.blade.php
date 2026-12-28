@@ -21,33 +21,18 @@
             </div>
 
             <a href="{{ route('discovery.index') }}" class="px-4 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-bold text-xs transition flex items-center gap-1.5 border border-emerald-200/80 dark:border-emerald-800/80">
-                <span>🔍</span> Find More Matches
+                Find More Matches
             </a>
         </div>
-
-        @if(session('success'))
-            <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center gap-2">
-                <span>✓</span> {{ session('success') }}
-            </div>
-        @endif
-
-        @if(session('error'))
-            <div class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs font-semibold flex items-center gap-2">
-                <span>✕</span> {{ session('error') }}
-            </div>
-        @endif
 
         @if($isPro)
             @if($bookmarks->isEmpty())
                 <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-12 text-center space-y-4">
-                    <div class="w-16 h-16 mx-auto rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center text-3xl">
-                        ⭐
-                    </div>
                     <h3 class="text-base font-bold text-slate-900 dark:text-white">Your Shortlist is Empty</h3>
                     <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
                         When browsing candidates in match discovery, click the bookmark icon on any card to save them here for consultation with your family.
                     </p>
-                    <a href="{{ route('discovery.index') }}" class="inline-block px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition">
+                    <a href="{{ route('discovery.index') }}" class="btn-primary">
                         Explore Candidate Profiles &rarr;
                     </a>
                 </div>
@@ -59,7 +44,7 @@
                             $profile = $candidate->profile;
                         @endphp
                         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 p-5 shadow-xs hover:border-emerald-500/50 smooth-card transition-all duration-300 flex flex-col justify-between"
-                             x-data="{ editingNotes: false, notesVal: '{{ addslashes($b->notes ?? '') }}' }">
+                             x-data="{ editingNotes: false, notesVal: @js($b->notes ?? '') }">
                             <div>
                                 <!-- Top Card Header -->
                                 <div class="flex items-start justify-between gap-2.5 mb-3">
@@ -90,7 +75,7 @@
                                                 {{ $candidate->age }} yrs • {{ $profile?->city ?? 'Location not specified' }}
                                             </p>
                                             <p class="text-[11px] text-emerald-700 dark:text-emerald-400 font-semibold truncate">
-                                                {{ $profile?->sect_madhhab ?? 'Muslim' }}
+                                                {{ $profile?->sect_madhhab ?? 'Madhhab not specified' }}
                                             </p>
                                         </div>
                                     </div>
@@ -103,7 +88,7 @@
                                         @endif
                                         @if($candidate->isPro())
                                             <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-slate-950 shadow-xs flex items-center gap-1 whitespace-nowrap" title="Pro Matrimonial Member">
-                                                👑 PRO
+                                                PRO
                                             </span>
                                         @endif
                                     </div>
@@ -113,7 +98,7 @@
                                 <div class="bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 rounded-xl p-3 my-3">
                                     <div class="flex items-center justify-between mb-1">
                                         <span class="text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center gap-1">
-                                            <span>📝</span> Family Review Note
+                                            Family Review Note
                                         </span>
                                         <button type="button" @click="editingNotes = !editingNotes" class="text-[10px] font-bold text-amber-700 dark:text-amber-400 hover:underline">
                                             <span x-text="editingNotes ? 'Close' : (notesVal ? 'Edit Note' : '+ Add Note')"></span>
@@ -146,13 +131,13 @@
                                     View Full Profile
                                 </a>
 
-                                <a href="{{ route('profile.biodata.show', $candidate->id) }}" target="_blank" title="Print Matrimonial Biodata" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-xs font-bold">
-                                    🖨️
+                                <a href="{{ route('profile.biodata.show', $candidate->id) }}" target="_blank" title="Print Matrimonial Biodata" aria-label="Print biodata of {{ $candidate->name }}" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition text-xs font-bold">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg>
                                 </a>
 
                                 <form action="{{ route('bookmarks.toggle', $candidate->id) }}" method="POST" class="inline">
                                     @csrf
-                                    <button type="submit" title="Remove from shortlist" class="p-2 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition text-xs font-bold">
+                                    <button type="submit" title="Remove from shortlist" aria-label="Remove {{ $candidate->name }} from shortlist" class="flex h-10 w-10 items-center justify-center rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition text-xs font-bold">
                                         ✕
                                     </button>
                                 </form>
@@ -167,13 +152,13 @@
             <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-amber-950 rounded-3xl p-8 sm:p-12 text-white shadow-xl border border-amber-800/40">
                 <div class="max-w-2xl space-y-4">
                     <span class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-400/30 inline-block">
-                        ⭐ Seeker Premium Exclusive
+                        Seeker Premium Exclusive
                     </span>
                     <h2 class="text-3xl font-extrabold font-heading">
                         Shortlist Candidates for Family & Wali Review
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        In an Islamic marriage search, family consultation (*Mashwarah*) is key. Upgrade to Seeker Premium to shortlist candidates, write private family consultation notes, and download printable Shariah biodatas for your Wali!
+                        In an Islamic marriage search, family consultation (Mashwarah) is key. Upgrade to Seeker Premium to shortlist candidates, write private family consultation notes, and download printable Shariah biodatas for your Wali!
                     </p>
                     <div class="pt-4 flex flex-col sm:flex-row gap-3">
                         <a href="{{ route('subscription.pricing') }}" class="px-7 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition text-center shadow-lg">

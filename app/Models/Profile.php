@@ -104,7 +104,10 @@ class Profile extends Model
 
         $score = 0;
         foreach ($fields as $field => $points) {
-            if (! empty($this->{$field})) {
+            $value = $this->{$field};
+            $isFilled = is_array($value) ? array_filter($value, filled(...)) !== [] : ! empty($value);
+
+            if ($isFilled) {
                 $score += $points;
             }
         }
@@ -117,6 +120,33 @@ class Profile extends Model
         $this->updateQuietly(['completeness_percentage' => $percentage]);
 
         return $percentage;
+    }
+
+    /**
+     * Describe a stored answer in plain words, without inventing one when it is blank.
+     */
+    public function describe(string $field): string
+    {
+        $value = $this->{$field};
+
+        if (blank($value)) {
+            return 'Not specified';
+        }
+
+        return match ($value) {
+            '5x_daily' => 'Five times a day',
+            'occasional' => $field === 'prayer_frequency' ? 'Most prayers, striving' : 'Occasional',
+            'rarely' => 'Jummah and Eid',
+            default => ucfirst(str_replace('_', ' ', (string) $value)),
+        };
+    }
+
+    /**
+     * City and country, using only the parts that were provided.
+     */
+    public function locationLabel(): string
+    {
+        return implode(', ', array_filter([$this->city, $this->country])) ?: 'Location not specified';
     }
 
     public function isPhotoVisibleTo(?User $viewer): bool

@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\PlaceService;
 use Illuminate\Http\Response;
 
 class SitemapController extends Controller
 {
-    public function sitemap(): Response
+    public function sitemap(PlaceService $places): Response
     {
         $urls = [
             $this->publicUrl('landing'),
@@ -16,7 +17,19 @@ class SitemapController extends Controller
             $this->publicUrl('about'),
             $this->publicUrl('contact'),
             $this->publicUrl('how-it-works'),
+            $this->publicUrl('safety'),
+            $this->publicUrl('places.index'),
         ];
+
+        foreach ($places->countries() as $country => $place) {
+            $urls[] = $this->publicUrl('places.country', [$country]);
+
+            foreach (array_keys($place['cities']) as $city) {
+                if ($places->isCityIndexable($country, $city)) {
+                    $urls[] = $this->publicUrl('places.city', [$country, $city]);
+                }
+            }
+        }
 
         $lastModified = now()->toAtomString();
         $urlEntries = collect($urls)
@@ -62,9 +75,12 @@ class SitemapController extends Controller
             ->header('Content-Type', 'text/plain; charset=UTF-8');
     }
 
-    private function publicUrl(string $routeName): string
+    /**
+     * @param  array<int, string>  $parameters
+     */
+    private function publicUrl(string $routeName, array $parameters = []): string
     {
-        $path = parse_url(route($routeName), PHP_URL_PATH) ?: '/';
+        $path = parse_url(route($routeName, $parameters), PHP_URL_PATH) ?: '/';
 
         return config('seo.url').($path === '/' ? '/' : $path);
     }

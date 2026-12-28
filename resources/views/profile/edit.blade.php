@@ -19,7 +19,7 @@
             </div>
             <div class="flex items-center gap-3 shrink-0">
                 <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-default)]">
-                    <span class="text-xs font-bold text-[var(--accent-text)]">{{ $profile->completeness_percentage ?? 80 }}%</span>
+                    <span class="text-xs font-bold text-[var(--accent-text)]">{{ $profile->completeness_percentage ?? 0 }}%</span>
                     <span class="text-[11px] text-[var(--text-muted)]">Complete</span>
                 </div>
                 <a href="{{ route('profile.show') }}" class="btn-secondary text-xs h-10 py-0">
@@ -28,13 +28,6 @@
             </div>
         </div>
 
-        @if(session('success'))
-            <div class="p-4 rounded-[var(--radius-sm)] bg-[var(--color-success-bg)] border border-[var(--color-success-border)] text-xs text-[var(--color-success)] flex items-center gap-2">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
-                <span>{{ session('success') }}</span>
-            </div>
-        @endif
-
         <form action="{{ route('profile.update') }}" method="POST" class="space-y-6">
             @csrf
 
@@ -42,16 +35,15 @@
             <div class="card-ledger p-6 sm:p-7 bg-[var(--bg-surface)] space-y-5">
                 <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
                     <div>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--secondary-text)] block">Section 1</span>
                         <h2 class="text-lg font-serif font-bold text-[var(--text-primary)]">Religious Practice &amp; Deen</h2>
                     </div>
-                    <span class="text-[11px] text-[var(--text-muted)]">Core compatibility</span>
+                    <span class="hidden sm:inline text-xs text-[var(--text-muted)]">Core compatibility</span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="sect_madhhab" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Sect / Madhhab</label>
-                        <select id="sect_madhhab" name="sect_madhhab" class="w-full h-11 px-3 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none">
+                        <label for="sect_madhhab" class="field-label">Sect / Madhhab</label>
+                        <select id="sect_madhhab" name="sect_madhhab" class="field-input">
                             <option value="">Select Madhhab / Practice</option>
                             <option value="Sunni - Hanafi" {{ old('sect_madhhab', $profile->sect_madhhab) === 'Sunni - Hanafi' ? 'selected' : '' }}>Sunni &bull; Hanafi</option>
                             <option value="Sunni - Shafi'i" {{ old('sect_madhhab', $profile->sect_madhhab) === 'Sunni - Shafi\'i' ? 'selected' : '' }}>Sunni &bull; Shafi'i</option>
@@ -63,8 +55,8 @@
                     </div>
 
                     <div>
-                        <label for="prayer_frequency" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Daily Salah (Prayer)</label>
-                        <select id="prayer_frequency" name="prayer_frequency" class="w-full h-11 px-3 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none">
+                        <label for="prayer_frequency" class="field-label">Daily Salah (Prayer)</label>
+                        <select id="prayer_frequency" name="prayer_frequency" class="field-input">
                             <option value="">Select Prayer Frequency</option>
                             <option value="5x_daily" {{ old('prayer_frequency', $profile->prayer_frequency) === '5x_daily' ? 'selected' : '' }}>Always 5x daily</option>
                             <option value="occasional" {{ old('prayer_frequency', $profile->prayer_frequency) === 'occasional' ? 'selected' : '' }}>Most prayers / Striving to improve</option>
@@ -74,8 +66,8 @@
 
                     @if($user->gender === 'female')
                         <div>
-                            <label for="hijab_niqab_practice" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Hijab / Modesty Practice</label>
-                            <select id="hijab_niqab_practice" name="hijab_niqab_practice" class="w-full h-11 px-3 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none">
+                            <label for="hijab_niqab_practice" class="field-label">Hijab / Modesty Practice</label>
+                            <select id="hijab_niqab_practice" name="hijab_niqab_practice" class="field-input">
                                 <option value="">Select Practice</option>
                                 <option value="hijab" {{ old('hijab_niqab_practice', $profile->hijab_niqab_practice) === 'hijab' ? 'selected' : '' }}>Observes Hijab</option>
                                 <option value="niqab" {{ old('hijab_niqab_practice', $profile->hijab_niqab_practice) === 'niqab' ? 'selected' : '' }}>Observes Niqab</option>
@@ -85,8 +77,8 @@
                         </div>
                     @else
                         <div>
-                            <label for="beard_practice" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Sunnah Beard Practice</label>
-                            <select id="beard_practice" name="beard_practice" class="w-full h-11 px-3 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none">
+                            <label for="beard_practice" class="field-label">Sunnah Beard Practice</label>
+                            <select id="beard_practice" name="beard_practice" class="field-input">
                                 <option value="">Select Practice</option>
                                 <option value="full_sunnah_beard" {{ old('beard_practice', $profile->beard_practice) === 'full_sunnah_beard' ? 'selected' : '' }}>Full Sunnah beard</option>
                                 <option value="trimmed_beard" {{ old('beard_practice', $profile->beard_practice) === 'trimmed_beard' ? 'selected' : '' }}>Trimmed / Neat beard</option>
@@ -96,8 +88,8 @@
                     @endif
 
                     <div>
-                        <label for="quran_knowledge" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Qur'an Knowledge</label>
-                        <select id="quran_knowledge" name="quran_knowledge" class="w-full h-11 px-3 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none">
+                        <label for="quran_knowledge" class="field-label">Qur'an Knowledge</label>
+                        <select id="quran_knowledge" name="quran_knowledge" class="field-input">
                             <option value="">Select Knowledge</option>
                             <option value="hafiz" {{ old('quran_knowledge', $profile->quran_knowledge) === 'hafiz' ? 'selected' : '' }}>Hafiz / Hafiza (Complete memorization)</option>
                             <option value="fluent_reciter" {{ old('quran_knowledge', $profile->quran_knowledge) === 'fluent_reciter' ? 'selected' : '' }}>Fluent reciter with Tajweed</option>
@@ -107,8 +99,9 @@
                     </div>
 
                     <div>
-                        <label for="halal_dietary_adherence" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Halal Dietary Standard</label>
-                        <select id="halal_dietary_adherence" name="halal_dietary_adherence" class="w-full h-11 px-3 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none">
+                        <label for="halal_dietary_adherence" class="field-label">Halal Dietary Standard</label>
+                        <select id="halal_dietary_adherence" name="halal_dietary_adherence" class="field-input">
+                            <option value="">Select</option>
                             <option value="strictly_halal" {{ old('halal_dietary_adherence', $profile->halal_dietary_adherence) === 'strictly_halal' ? 'selected' : '' }}>Strictly Halal (Hand-slaughtered / Zabiha only)</option>
                             <option value="halal_meat_only" {{ old('halal_dietary_adherence', $profile->halal_dietary_adherence) === 'halal_meat_only' ? 'selected' : '' }}>Halal meat &amp; Seafood</option>
                             <option value="flexible" {{ old('halal_dietary_adherence', $profile->halal_dietary_adherence) === 'flexible' ? 'selected' : '' }}>Flexible</option>
@@ -116,8 +109,9 @@
                     </div>
 
                     <div>
-                        <label for="mosque_attendance" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Mosque Attendance</label>
-                        <select id="mosque_attendance" name="mosque_attendance" class="w-full h-11 px-3 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none">
+                        <label for="mosque_attendance" class="field-label">Mosque Attendance</label>
+                        <select id="mosque_attendance" name="mosque_attendance" class="field-input">
+                            <option value="">Select</option>
                             <option value="daily" {{ old('mosque_attendance', $profile->mosque_attendance) === 'daily' ? 'selected' : '' }}>Daily prayers at the mosque</option>
                             <option value="weekly_jummah" {{ old('mosque_attendance', $profile->mosque_attendance) === 'weekly_jummah' ? 'selected' : '' }}>Weekly Jummah prayer</option>
                             <option value="occasional" {{ old('mosque_attendance', $profile->mosque_attendance) === 'occasional' ? 'selected' : '' }}>Occasional / Eid</option>
@@ -143,47 +137,47 @@
             <div class="card-ledger p-6 sm:p-7 bg-[var(--bg-surface)] space-y-5">
                 <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
                     <div>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--secondary-text)] block">Section 2</span>
                         <h2 class="text-lg font-serif font-bold text-[var(--text-primary)]">Education, Career &amp; Location</h2>
                     </div>
-                    <span class="text-[11px] text-[var(--text-muted)]">Background</span>
+                    <span class="hidden sm:inline text-xs text-[var(--text-muted)]">Background</span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                        <label for="height_cm" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Height (cm)</label>
+                        <label for="height_cm" class="field-label">Height (cm)</label>
                         <input type="number" id="height_cm" name="height_cm" value="{{ old('height_cm', $profile->height_cm) }}" min="120" max="230" placeholder="e.g. 175"
-                               class="w-full h-11 px-3 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none">
+                               class="field-input">
                     </div>
                     <div>
-                        <label for="city" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">City / District</label>
+                        <label for="city" class="field-label">City / District</label>
                         <input type="text" id="city" name="city" value="{{ old('city', $profile->city) }}" placeholder="e.g. London, Toronto, Dubai"
-                               class="w-full h-11 px-3 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none">
+                               class="field-input">
                     </div>
                     <div>
-                        <label for="country" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Country of Residence</label>
-                        <input type="text" id="country" name="country" value="{{ old('country', $profile->country) }}" placeholder="e.g. United Kingdom, Canada, UAE"
-                               class="w-full h-11 px-3 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none">
+                        <label for="country" class="field-label">Country of Residence</label>
+                        <input type="text" id="country" name="country" value="{{ old('country', $profile->country) }}" placeholder="e.g. United Kingdom" list="country-options" autocomplete="country-name"
+                               class="field-input">
+                        <datalist id="country-options">@foreach(config('countries') as $option)<option value="{{ $option['name'] }}">@endforeach</datalist>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label for="education_level" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Education</label>
+                        <label for="education_level" class="field-label">Education</label>
                         <input type="text" id="education_level" name="education_level" value="{{ old('education_level', $profile->education_level) }}" placeholder="e.g. B.Sc in Engineering, BBA, Islamic Studies"
-                               class="w-full h-11 px-3 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none">
+                               class="field-input">
                     </div>
                     <div>
-                        <label for="profession" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Profession / Occupation</label>
+                        <label for="profession" class="field-label">Profession / Occupation</label>
                         <input type="text" id="profession" name="profession" value="{{ old('profession', $profile->profession) }}" placeholder="e.g. Software Engineer, Teacher, Physician, Business"
-                               class="w-full h-11 px-3 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none">
+                               class="field-input">
                     </div>
                 </div>
 
                 <div>
-                    <label for="bio" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">About You &amp; What You Value in Marriage</label>
+                    <label for="bio" class="field-label">About You &amp; What You Value in Marriage</label>
                     <textarea id="bio" name="bio" rows="4"
-                              class="w-full p-3.5 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none leading-relaxed"
+                              class="field-input"
                               placeholder="Write a few sincere sentences about your character, daily habits, and what kind of household you hope to build together...">{{ old('bio', $profile->bio) }}</textarea>
                     <p class="text-[11px] text-[var(--text-muted)] mt-1">
                         Concrete, honest details help far more than generic statements.
@@ -195,16 +189,16 @@
             <div class="card-ledger p-6 sm:p-7 bg-[var(--bg-surface)] space-y-5">
                 <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
                     <div>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--secondary-text)] block">Section 3</span>
                         <h2 class="text-lg font-serif font-bold text-[var(--text-primary)]">Family Context &amp; Household Vision</h2>
                     </div>
-                    <span class="text-[11px] text-[var(--text-muted)]">Family</span>
+                    <span class="hidden sm:inline text-xs text-[var(--text-muted)]">Family</span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                        <label for="family_religiosity" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Family Practice</label>
-                        <select id="family_religiosity" name="family_religiosity" class="w-full h-11 px-3 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none">
+                        <label for="family_religiosity" class="field-label">Family Practice</label>
+                        <select id="family_religiosity" name="family_religiosity" class="field-input">
+                            <option value="">Select</option>
                             <option value="very_practicing" {{ old('family_religiosity', $profile->family_religiosity) === 'very_practicing' ? 'selected' : '' }}>Very practicing</option>
                             <option value="moderate" {{ old('family_religiosity', $profile->family_religiosity) === 'moderate' ? 'selected' : '' }}>Moderate</option>
                             <option value="traditional" {{ old('family_religiosity', $profile->family_religiosity) === 'traditional' ? 'selected' : '' }}>Traditional</option>
@@ -212,17 +206,18 @@
                     </div>
 
                     <div>
-                        <label for="desired_family_structure" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Living Arrangement After Marriage</label>
-                        <select id="desired_family_structure" name="desired_family_structure" class="w-full h-11 px-3 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none">
+                        <label for="desired_family_structure" class="field-label">Living Arrangement After Marriage</label>
+                        <select id="desired_family_structure" name="desired_family_structure" class="field-input">
+                            <option value="">Select</option>
                             <option value="independent" {{ old('desired_family_structure', $profile->desired_family_structure) === 'independent' ? 'selected' : '' }}>Independent household</option>
                             <option value="joint_family" {{ old('desired_family_structure', $profile->desired_family_structure) === 'joint_family' ? 'selected' : '' }}>Joint family arrangement</option>
                         </select>
                     </div>
 
                     <div>
-                        <label for="siblings_count" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Number of Siblings</label>
-                        <input type="number" id="siblings_count" name="siblings_count" value="{{ old('siblings_count', $profile->siblings_count ?? 0) }}" min="0" max="20"
-                               class="w-full h-11 px-3 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none">
+                        <label for="siblings_count" class="field-label">Number of Siblings</label>
+                        <input type="number" id="siblings_count" name="siblings_count" value="{{ old('siblings_count', $profile->siblings_count) }}" min="0" max="20"
+                               class="field-input">
                     </div>
                 </div>
             </div>
@@ -232,28 +227,27 @@
             <div class="card-ledger p-6 sm:p-7 bg-[var(--bg-surface)] space-y-5">
                 <div class="flex items-center justify-between pb-3 border-b border-[var(--border-subtle)]">
                     <div>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--secondary-text)] block">Section 4</span>
                         <h2 class="text-lg font-serif font-bold text-[var(--text-primary)]">What You Look for in a Spouse</h2>
                     </div>
-                    <span class="text-[11px] text-[var(--text-muted)]">Preferences</span>
+                    <span class="hidden sm:inline text-xs text-[var(--text-muted)]">Preferences</span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Preferred Age Range</label>
+                        <label class="field-label">Preferred Age Range</label>
                         <div class="flex items-center gap-2">
-                            <input type="number" name="pref_age_min" value="{{ old('pref_age_min', $prefs['age_min'] ?? 20) }}" min="18" max="80" placeholder="From"
-                                   class="w-full h-11 px-3 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none">
+                            <input type="number" name="pref_age_min" aria-label="Youngest preferred age" value="{{ old('pref_age_min', $prefs['age_min'] ?? '') }}" min="18" max="80" placeholder="From"
+                                   class="field-input">
                             <span class="text-[var(--text-muted)] text-xs">to</span>
-                            <input type="number" name="pref_age_max" value="{{ old('pref_age_max', $prefs['age_max'] ?? 35) }}" min="18" max="80" placeholder="To"
-                                   class="w-full h-11 px-3 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none">
+                            <input type="number" name="pref_age_max" aria-label="Oldest preferred age" value="{{ old('pref_age_max', $prefs['age_max'] ?? '') }}" min="18" max="80" placeholder="To"
+                                   class="field-input">
                         </div>
                     </div>
 
                     <div>
-                        <label for="pref_location" class="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">Preferred Location</label>
+                        <label for="pref_location" class="field-label">Preferred Location</label>
                         <input type="text" id="pref_location" name="pref_location" value="{{ old('pref_location', $prefs['preferred_location'] ?? '') }}" placeholder="e.g. UK, Canada, Gulf, Open to relocation"
-                               class="w-full h-11 px-3 rounded-[var(--radius-sm)] border border-[var(--border-default)] bg-[var(--bg-surface)] text-[var(--text-primary)] text-xs focus:ring-2 focus:ring-[var(--accent-primary)] outline-none">
+                               class="field-input">
                     </div>
                 </div>
             </div>

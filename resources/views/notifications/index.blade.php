@@ -10,7 +10,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
                 <h1 class="text-2xl font-bold font-heading text-slate-900 dark:text-white flex items-center gap-2">
-                    <span>🔔</span> Notifications
+                    Notifications
                 </h1>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
                     Stay updated with real-time interest requests, guardian updates, and halal chat messages.
@@ -87,7 +87,7 @@
                                 <div class="flex items-center gap-2.5 mt-3 flex-wrap">
                                     @if($candidateProfileUrl)
                                         <a href="{{ $candidateProfileUrl }}" class="px-3.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-bold text-xs border border-emerald-300 dark:border-emerald-800 transition shadow-2xs flex items-center gap-1.5 cursor-pointer">
-                                            <span>👤</span> View Profile & Biodata
+                                            View Profile & Biodata
                                         </a>
                                     @endif
 

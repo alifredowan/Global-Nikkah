@@ -150,14 +150,14 @@ class InterestController extends Controller
             if ($interest->wali_approval_status === 'pending') {
                 $this->notificationService->interestResponded($interest, 'accepted');
 
-                return back()->with('info', 'You accepted the interest request! Messaging will unlock as soon as your linked guardian (Wali) confirms approval (FR-4.3).');
+                return back()->with('info', 'You accepted the interest request! Messaging will unlock as soon as your linked guardian (Wali) confirms approval.');
             }
 
             // Otherwise, unlock conversation immediately!
             $conversation = $this->waliService->createOrUnlockConversation($interest);
             $this->notificationService->interestResponded($interest, 'accepted', $conversation);
 
-            return redirect()->route('chat.show', $conversation->id)->with('success', 'Mutual interest confirmed! You may now begin halal conversation (FR-4.2).');
+            return redirect()->route('chat.show', $conversation->id)->with('success', 'Mutual interest confirmed! You may now begin halal conversation.');
         }
 
         if ($action === 'decline') {
