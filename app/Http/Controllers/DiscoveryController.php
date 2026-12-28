@@ -155,7 +155,7 @@ class DiscoveryController extends Controller
     {
         $currentUser = Auth::user();
 
-        $targetUser = User::with(['profile.photos', 'profile.primaryPhoto'])->findOrFail($userId);
+        $targetUser = User::with('profile.primaryPhoto')->findOrFail($userId);
         $profile = $targetUser->profile;
 
         if ($currentUser->hasBlockedRelationshipWith($targetUser)) {

@@ -104,6 +104,7 @@
                         To uphold the Sunnah requirement of modesty (Haya), all profile photos uploaded by candidates are blurred by default across public search, candidate discovery, and profile listings.
                     </p>
                     <ul class="list-disc pl-5 space-y-1 text-slate-500 dark:text-slate-400">
+                        <li><strong>Checked before anyone sees it:</strong> A member of our moderation team looks at each new photo before it shows on your profile, even blurred. Until then only you and our moderators can see it.</li>
                         <li><strong>Unblurring requires mutual authorization:</strong> Photos are only unblurred when both candidates mutually accept an interest request, or when explicit photo access is granted by the account owner.</li>
                         <li><strong>Guardian (Wali) inspection:</strong> If a female profile has an active Wali chaperone, the Wali holds authorized oversight to inspect candidate photos and discussions to safeguard her dignity.</li>
                         <li><strong>Revocation:</strong> You can revoke photo access for any user at any moment from your privacy settings.</li>

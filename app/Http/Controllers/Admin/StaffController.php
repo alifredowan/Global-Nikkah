@@ -22,7 +22,7 @@ class StaffController extends Controller
             ->get();
 
         $availablePermissions = [
-            'manage_verifications' => 'KYC Profile & ID Verifications',
+            'manage_verifications' => 'Photos & ID Verifications',
             'manage_reports' => 'User Abuse Reports & Sanctions (Warn, Suspend, Ban)',
             'view_audit_logs' => 'Audit Logs & Governance Tracking',
             'manage_settings' => 'Platform Settings & Policies',

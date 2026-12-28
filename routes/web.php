@@ -279,6 +279,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/verifications/{id}/reject', [AdminController::class, 'rejectVerification'])
                 ->middleware('throttle:30,1')
                 ->name('verifications.reject');
+
+            // Profile photos are hidden until someone approves them here
+            Route::get('/photos', [AdminController::class, 'photos'])->name('photos');
+            Route::post('/photos/{photo}/approve', [AdminController::class, 'approvePhoto'])
+                ->middleware('throttle:120,1')
+                ->name('photos.approve');
+            Route::post('/photos/{photo}/reject', [AdminController::class, 'rejectPhoto'])
+                ->middleware('throttle:120,1')
+                ->name('photos.reject');
         });
 
         // User Abuse Reports & Moderation (manage_reports permission)

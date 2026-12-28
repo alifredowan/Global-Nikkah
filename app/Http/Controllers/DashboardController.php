@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Photo;
 use App\Models\Profile;
 use App\Services\MatchingEngineService;
 use App\Services\QuotaService;
@@ -29,7 +30,6 @@ class DashboardController extends Controller
         }
 
         $profile = $user->profile ?? Profile::create(['user_id' => $user->id]);
-        $profile->loadMissing(['primaryPhoto']);
         $profile->updateCompleteness();
 
         $pendingInterests = $user->receivedInterests()
@@ -62,7 +62,7 @@ class DashboardController extends Controller
             [
                 'label' => 'Add a primary photo',
                 'description' => 'A modest photo helps your profile feel genuine and welcoming.',
-                'complete' => $profile->primaryPhoto !== null,
+                'complete' => $profile->photos()->where('moderation_status', '!=', Photo::REJECTED)->exists(),
                 'route' => 'profile.show',
             ],
             [

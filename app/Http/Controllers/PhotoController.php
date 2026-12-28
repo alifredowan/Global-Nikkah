@@ -34,6 +34,10 @@ class PhotoController extends Controller
             return $this->serveSvgSilhouette($photo);
         }
 
+        if (! $photo->isOpenTo($viewer)) {
+            return $this->serveSvgSilhouette($photo);
+        }
+
         $isAuthorized = $viewer && $viewer->can('view', $photo);
 
         if ($isAuthorized) {

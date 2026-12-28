@@ -24,7 +24,7 @@ class ProfileVisitorController extends Controller
         // Get unique visitors who are opposite gender and active seekers
         $targetGender = $user->gender === 'male' ? 'female' : ($user->gender === 'female' ? 'male' : null);
 
-        $query = ProfileView::with(['viewer.profile.primaryPhoto', 'viewer.profile.photos'])
+        $query = ProfileView::with(['viewer.profile.primaryPhoto'])
             ->where('viewed_id', $user->id)
             ->whereHas('viewer', function ($q) use ($targetGender) {
                 $q->where('is_active', true)

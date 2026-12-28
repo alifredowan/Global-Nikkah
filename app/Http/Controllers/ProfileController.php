@@ -6,6 +6,7 @@ use App\Http\Requests\Profile\UpdateProfileRequest;
 use App\Http\Requests\Profile\UploadPhotoRequest;
 use App\Models\AuditLog;
 use App\Models\Interest;
+use App\Models\Photo;
 use App\Models\PhotoAccessGrant;
 use App\Models\Profile;
 use App\Models\User;
@@ -38,7 +39,10 @@ class ProfileController extends Controller
         }
 
         $profile = $user->profile ?? Profile::create(['user_id' => $user->id]);
-        $profile->load(['photos', 'photoAccessGrants.grantedToUser']);
+        $profile->load([
+            'photos' => fn ($query) => $query->orderByDesc('is_primary')->orderBy('id'),
+            'photoAccessGrants.grantedToUser',
+        ]);
         $profile->updateCompleteness();
 
         return view('profile.show', compact('user', 'profile'));
@@ -112,25 +116,28 @@ class ProfileController extends Controller
 
         $path = $this->imageOptimizationService->store($request->file('photo'), 'profile-photos');
 
-        $isFirstPhoto = ! $profile->photos()->exists();
-
         $profile->photos()->create([
             'file_path' => $path,
-            'is_primary' => $isFirstPhoto,
+            'is_primary' => false,
             'is_private' => $request->boolean('is_private'),
             'is_blurred' => true, // default blurred per FR-2.2
-            'moderation_status' => 'approved', // auto-approved for dev, flagged in production
+            'moderation_status' => Photo::PENDING,
         ]);
 
+        $profile->ensurePrimaryPhoto();
         $profile->updateCompleteness();
 
-        return back()->with('success', 'Photo uploaded! By default, photos remain blurred until reciprocal permission is granted.');
+        return back()->with('success', 'Photo uploaded. Our team checks it before other members can see it, and it stays blurred until you both agree.');
     }
 
     public function setPrimaryPhoto(int $photoId): RedirectResponse
     {
         $profile = Auth::user()->profile;
         $photo = $profile->photos()->findOrFail($photoId);
+
+        if (! $photo->isApproved()) {
+            return back()->withErrors(['photo' => 'This photo can be your main photo once our team has approved it.']);
+        }
 
         $profile->photos()->update(['is_primary' => false]);
         $photo->update(['is_primary' => true]);
@@ -155,6 +162,7 @@ class ProfileController extends Controller
         }
 
         $photo->delete();
+        $profile->ensurePrimaryPhoto();
         $profile->updateCompleteness();
 
         return back()->with('success', 'Photo removed.');
@@ -250,7 +258,7 @@ class ProfileController extends Controller
             $isOwner = true;
             $isPhotoVisible = true;
         } else {
-            $targetUser = User::with(['profile.photos', 'profile.primaryPhoto'])->findOrFail($userId);
+            $targetUser = User::with('profile.primaryPhoto')->findOrFail($userId);
             $profile = $targetUser->profile;
 
             if (! $profile || ! $targetUser->is_active || $targetUser->role !== 'seeker') {

@@ -110,7 +110,7 @@
                 <div>
                     <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--secondary-text)] block">Privacy-First</span>
                     <h2 class="text-base font-serif font-bold text-[var(--text-primary)]">Profile Photos ({{ $profile->photos->count() }}/6)</h2>
-                    <p class="text-xs text-[var(--text-muted)] mt-0.5">Photos remain blurred to other candidates by default until mutual consent.</p>
+                    <p class="text-xs text-[var(--text-muted)] mt-0.5">Our team checks each photo before anyone else sees it. It then stays blurred until you both agree.</p>
                 </div>
             </div>
 
@@ -118,14 +118,14 @@
                 @foreach($profile->photos as $photo)
                     <div class="mihrab-arch relative group overflow-hidden border border-[var(--border-default)] aspect-[3/4] bg-[var(--neutral-900)]">
                         <img src="{{ $photo->displayUrl() }}" alt="Profile photo" class="w-full h-full object-cover">
-                        @if($photo->is_primary)
-                            <span class="absolute top-1.5 left-1.5 bg-[var(--accent-primary)] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-[var(--radius-xs)]">Primary</span>
+                        @if(! $photo->isApproved() || $photo->is_primary)
+                            <span class="absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-[var(--radius-xs)] px-1.5 py-0.5 text-xs font-semibold text-white {{ $photo->isRejected() ? 'bg-[#991b1b]' : ($photo->isApproved() ? 'bg-[#064e3b]' : 'bg-black/75') }}">{{ $photo->isRejected() ? 'Not approved' : ($photo->isApproved() ? 'Main photo' : 'Being checked') }}</span>
                         @endif
                         <div class="absolute inset-x-0 bottom-0 flex flex-wrap justify-center gap-1.5 bg-black/65 p-2 transition sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
-                            @if(!$photo->is_primary)
+                            @if(!$photo->is_primary && $photo->isApproved())
                                 <form action="{{ route('profile.photos.primary', $photo->id) }}" method="POST">
                                     @csrf
-                                    <button type="submit" class="text-xs bg-white text-slate-900 font-bold px-2 py-1 rounded-[var(--radius-xs)] cursor-pointer">Set Primary</button>
+                                    <button type="submit" class="text-xs bg-white text-slate-900 font-bold px-2 py-1 rounded-[var(--radius-xs)] cursor-pointer">Make main</button>
                                 </form>
                             @endif
                             <form action="{{ route('profile.photos.delete', $photo->id) }}" method="POST">
@@ -147,6 +147,10 @@
                     </form>
                 @endif
             </div>
+
+            @foreach($profile->photos->filter->isRejected() as $photo)
+                <p class="text-sm text-[var(--color-danger)]">Not approved: {{ \App\Models\Photo::REJECTION_REASONS[$photo->rejection_reason] ?? \App\Models\Photo::REJECTION_REASONS['other'] }} Please delete it and add another.</p>
+            @endforeach
 
             @if($profile->photoAccessGrants->where('status', 'active')->isNotEmpty())
                 <div class="border-t border-[var(--border-subtle)] pt-3">

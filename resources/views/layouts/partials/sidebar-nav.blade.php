@@ -4,6 +4,7 @@
     $isAdminOrStaff = $user->isAdmin() || $user->isModerator();
     $pendingInterests = $user->isSeeker() ? $user->receivedInterests()->where('status', 'pending')->count() : 0;
     $pendingVerifications = $isAdminOrStaff ? \App\Models\VerificationRequest::where('status', 'pending')->count() : 0;
+    $pendingPhotos = $isAdminOrStaff ? \App\Models\Photo::query()->forReview('waiting')->count() : 0;
     $pendingReports = $isAdminOrStaff ? \App\Models\Report::where('status', 'pending')->count() : 0;
     $unreadMessages = $user->unreadMessagesCount();
     $pendingMarriage = $user->pendingMarriage();
@@ -39,6 +40,18 @@
                         @if($pendingVerifications > 0)
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/15 text-white">
                                 {{ $pendingVerifications }}
+                            </span>
+                        @endif
+                    </a>
+                    <a href="{{ route('admin.photos') }}"
+                       class="flex items-center justify-between px-3 py-2 rounded-[var(--radius-sm)] text-xs font-semibold transition {{ request()->routeIs('admin.photos') ? 'bg-[var(--sidebar-active)] text-white shadow-[inset_2px_0_0_var(--sidebar-gold)]' : 'text-[var(--sidebar-text)] hover:bg-[var(--sidebar-hover)] hover:text-white' }}">
+                        <div class="flex items-center gap-3">
+                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+                            <span>Photo Checks</span>
+                        </div>
+                        @if($pendingPhotos > 0)
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/15 text-white">
+                                {{ $pendingPhotos }}
                             </span>
                         @endif
                     </a>

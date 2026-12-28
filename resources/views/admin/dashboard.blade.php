@@ -11,6 +11,13 @@
             <p class="mt-2 text-[var(--text-secondary)]">Members waiting for review, reports, payments and the audit trail.</p>
         </header>
 
+        @if($metrics['pending_photos'] > 0 && Auth::user()->hasPermission('manage_verifications'))
+            <div class="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-lg)] border border-[var(--border-default)] bg-[var(--bg-surface)] p-5">
+                <p class="text-[var(--text-primary)]">{{ $metrics['pending_photos'] }} {{ $metrics['pending_photos'] === 1 ? 'photo is' : 'photos are' }} waiting. Members cannot see {{ $metrics['pending_photos'] === 1 ? 'it' : 'them' }} until you check.</p>
+                <a href="{{ route('admin.photos') }}" class="btn-primary">Check photos</a>
+            </div>
+        @endif
+
         <!-- Metrics Grid (FR-7.4) -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
             <div class="bg-white dark:bg-slate-900 p-5 rounded-[var(--radius-lg)] border border-slate-200 dark:border-slate-800">

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Admin\ComplianceController;
 use App\Http\Controllers\Admin\PackageController;
+use App\Http\Controllers\Admin\PhotoReviewController;
 use App\Http\Controllers\Admin\PlatformSettingController;
 use App\Http\Controllers\Admin\PromoCodeController;
 use App\Http\Controllers\Admin\ReportController;
@@ -15,6 +16,7 @@ use App\Http\Requests\Admin\StoreStaffRequest;
 use App\Models\AuditLog;
 use App\Models\Conversation;
 use App\Models\DiscountCode;
+use App\Models\Photo;
 use App\Models\Report;
 use App\Models\Subscription;
 use App\Models\SubscriptionPlan;
@@ -39,6 +41,7 @@ class AdminController extends Controller
             'walis' => User::where('role', 'wali')->count(),
             'verified_users' => User::where('is_verified', true)->count(),
             'pending_verifications' => VerificationRequest::where('status', 'pending')->count(),
+            'pending_photos' => Photo::query()->forReview('waiting')->count(),
             'active_conversations' => Conversation::where('status', 'active')->count(),
             'pending_reports' => Report::where('status', 'pending')->count(),
             'total_revenue' => Subscription::where('status', 'active')->sum('amount_paid'),
@@ -90,6 +93,21 @@ class AdminController extends Controller
     public function rejectVerification(Request $request, int $id): RedirectResponse
     {
         return app(VerificationController::class)->reject($request, $id);
+    }
+
+    public function photos(Request $request): View
+    {
+        return app(PhotoReviewController::class)->index($request);
+    }
+
+    public function approvePhoto(Photo $photo): RedirectResponse
+    {
+        return app(PhotoReviewController::class)->approve($photo);
+    }
+
+    public function rejectPhoto(Request $request, Photo $photo): RedirectResponse
+    {
+        return app(PhotoReviewController::class)->reject($request, $photo);
     }
 
     public function reports(): View

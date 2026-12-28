@@ -74,7 +74,7 @@ class DiscoveryApiController extends Controller
     public function show(Request $request, int $userId): JsonResponse
     {
         $user = $request->user();
-        $targetUser = User::with(['profile.photos', 'profile.primaryPhoto'])->findOrFail($userId);
+        $targetUser = User::with(['profile.photos' => fn ($query) => $query->approved(), 'profile.primaryPhoto'])->findOrFail($userId);
 
         if ($targetUser->id === $user->id || ! $targetUser->is_active || $targetUser->role !== 'seeker' || ! $targetUser->profile) {
             return response()->json(['status' => 'error', 'message' => 'Profile not found or not available for matrimonial matching.'], 404);

@@ -411,6 +411,7 @@
                              { name: 'Dashboard Overview', cat: 'Admin', icon: '📊', url: '{{ route('admin.dashboard') }}' },
                              @if(Auth::user()->hasPermission('manage_verifications'))
                              { name: 'KYC Queue & Identity Verifications', cat: 'Admin', icon: '🪪', url: '{{ route('admin.verifications') }}' },
+                             { name: 'Photo Checks', cat: 'Admin', icon: '📷', url: '{{ route('admin.photos') }}' },
                              @endif
                              @if(Auth::user()->hasPermission('manage_reports'))
                              { name: 'User Safety Reports', cat: 'Admin', icon: '🚩', url: '{{ route('admin.reports') }}' },

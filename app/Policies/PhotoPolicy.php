@@ -12,7 +12,7 @@ class PhotoPolicy
      */
     public function view(User $user, Photo $photo): bool
     {
-        return (bool) $photo->profile?->isPhotoVisibleTo($user);
+        return $photo->isOpenTo($user) && $photo->profile?->isPhotoVisibleTo($user);
     }
 
     /**

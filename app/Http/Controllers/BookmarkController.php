@@ -29,7 +29,7 @@ class BookmarkController extends Controller
             ]);
         }
 
-        $bookmarks = Bookmark::with(['bookmarkedUser.profile.primaryPhoto', 'bookmarkedUser.profile.photos'])
+        $bookmarks = Bookmark::with(['bookmarkedUser.profile.primaryPhoto'])
             ->where('user_id', $user->id)
             ->latest()
             ->get();

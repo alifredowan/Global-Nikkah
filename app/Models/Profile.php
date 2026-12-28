@@ -66,14 +66,33 @@ class Profile extends Model
         return $this->hasMany(Photo::class);
     }
 
+    /**
+     * The main photo other members may see, so only once it is approved.
+     */
     public function primaryPhoto(): HasOne
     {
-        return $this->hasOne(Photo::class)->where('is_primary', true);
+        return $this->hasOne(Photo::class)
+            ->where('is_primary', true)
+            ->where('moderation_status', Photo::APPROVED);
     }
 
     public function approvedPhotos(): HasMany
     {
-        return $this->hasMany(Photo::class)->where('moderation_status', 'approved');
+        return $this->hasMany(Photo::class)->where('moderation_status', Photo::APPROVED);
+    }
+
+    /**
+     * Keep one main photo: an approved one if there is any, otherwise one still waiting.
+     */
+    public function ensurePrimaryPhoto(): void
+    {
+        $photos = $this->photos()->orderByDesc('is_primary')->orderBy('id')->get();
+        $primary = $photos->first(fn (Photo $photo): bool => $photo->isApproved())
+            ?? $photos->first(fn (Photo $photo): bool => ! $photo->isRejected());
+
+        foreach ($photos as $photo) {
+            $photo->update(['is_primary' => $photo->is($primary)]);
+        }
     }
 
     public function photoAccessGrants(): HasMany
@@ -112,7 +131,7 @@ class Profile extends Model
             }
         }
 
-        if ($this->photos()->where('moderation_status', 'approved')->exists()) {
+        if ($this->approvedPhotos()->exists()) {
             $score += 5;
         }
 

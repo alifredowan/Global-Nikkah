@@ -8,7 +8,7 @@
 @php
     $perspectives = [
         'seeker' => ['Seeker', 'For the seeker', [
-            ['Write your profile', 'Your deen, education, family and what you hope for. Photos are blurred from the moment you add them.'],
+            ['Write your profile', 'Your deen, education, family and what you hope for. Our team checks each photo first, and it stays blurred until you both agree.'],
             ['Find someone suitable', 'Search and filter, and see what you have in common on each profile.'],
             ['Send an interest', 'The other person can accept or decline. Nobody can message you out of nowhere.'],
             ['Talk, with your wali aware', 'Chat opens once the interest is accepted, and after your wali approves if you chose that.'],
