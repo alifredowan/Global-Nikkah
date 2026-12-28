@@ -9,8 +9,11 @@ use App\Models\User;
 use App\Models\WaliLink;
 use App\Notifications\InterestRespondedNotification;
 use App\Notifications\WaliConnectionApprovedNotification;
+use App\Notifications\WaliConnectionEndedNotification;
 use App\Notifications\WaliConnectionRequestNotification;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use InvalidArgumentException;
 
 class WaliWorkflowService
 {
@@ -39,6 +42,12 @@ class WaliWorkflowService
         if ($waliUser->id === $seeker->id) {
             throw new InvalidArgumentException('You cannot link yourself as your own Guardian (Wali).');
         }
+
+        // An invitation that ran out is replaced by the new one.
+        WaliLink::where('seeker_user_id', $seeker->id)
+            ->where(fn ($query) => $query->where('wali_user_id', $waliUser->id)->orWhere('wali_email', $normalizedEmail))
+            ->expired()
+            ->delete();
 
         $link = WaliLink::create([
             'seeker_user_id' => $seeker->id,
@@ -100,6 +109,32 @@ class WaliWorkflowService
         $link->save();
 
         return true;
+    }
+
+    /**
+     * End an active connection, or withdraw an invitation that has not been answered.
+     */
+    public function endWaliLink(WaliLink $link, User $endedBy): void
+    {
+        $wasActive = $link->isActive();
+
+        DB::transaction(function () use ($link): void {
+            $link->update(['status' => 'revoked']);
+
+            if ($link->wali_user_id) {
+                $this->removeWaliFromConversations($link->seeker_user_id, $link->wali_user_id);
+            }
+        });
+
+        if (! $wasActive) {
+            return;
+        }
+
+        $endedBySeeker = $endedBy->id === $link->seeker_user_id;
+
+        ($endedBySeeker ? $link->wali : $link->seeker)?->notify(
+            new WaliConnectionEndedNotification($endedBy->name, recipientIsWali: $endedBySeeker)
+        );
     }
 
     /**
@@ -308,6 +343,20 @@ class WaliWorkflowService
     }
 
     /**
+     * Take a former Wali out of the seeker's conversations, except those where they still guard the other side.
+     */
+    private function removeWaliFromConversations(int $seekerId, int $waliId): void
+    {
+        $remainingWardIds = WaliLink::where('wali_user_id', $waliId)->where('status', 'active')->pluck('seeker_user_id');
+
+        ConversationParticipant::where('user_id', $waliId)
+            ->where('role', 'wali_chaperone')
+            ->whereIn('conversation_id', ConversationParticipant::where('user_id', $seekerId)->select('conversation_id'))
+            ->whereNotIn('conversation_id', ConversationParticipant::whereIn('user_id', $remainingWardIds)->select('conversation_id'))
+            ->delete();
+    }
+
+    /**
      * Ensure any active Walis of the seekers are attached as participants to the conversation.
      */
     public function ensureWaliParticipants(Conversation $conversation): void
@@ -341,13 +390,11 @@ class WaliWorkflowService
             ->whereNull('wali_user_id')
             ->get();
 
+        // Attaching the account is not consent: a pending link still waits for the guardian to accept it.
         foreach ($pendingLinks as $link) {
-            $link->update([
-                'wali_user_id' => $user->id,
-                'status' => 'active',
-            ]);
+            $link->update(['wali_user_id' => $user->id]);
 
-            if ($link->seeker) {
+            if ($link->isActive() && $link->seeker) {
                 $this->syncWaliToConversations($link->seeker, $user);
             }
         }

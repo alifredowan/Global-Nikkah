@@ -10,6 +10,7 @@ use App\Models\WaliLink;
 use App\Services\WaliWorkflowService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -25,8 +26,15 @@ class WaliController extends Controller
 
         // If current user is a Wali
         $wards = WaliLink::with(['seeker.profile.primaryPhoto'])
-            ->where('wali_user_id', $user->id)
-            ->orWhere('wali_email', $user->email)
+            ->addressedTo($user)
+            ->where('status', 'active')
+            ->get();
+
+        $invitations = WaliLink::with('seeker')
+            ->addressedTo($user)
+            ->awaitingReply()
+            ->whereNotNull('invite_token')
+            ->latest()
             ->get();
 
         $wardUserIds = $wards->pluck('seeker_user_id')->toArray();
@@ -42,13 +50,13 @@ class WaliController extends Controller
                 ->where('conversation_participants.role', 'wali_chaperone');
         })->with(['participants', 'latestMessage'])->latest()->get();
 
-        return view('wali.dashboard', compact('wards', 'pendingInterests', 'chaperonedConversations'));
+        return view('wali.dashboard', compact('wards', 'invitations', 'pendingInterests', 'chaperonedConversations'));
     }
 
     public function linkForm(): View
     {
         $user = Auth::user();
-        $existingLinks = WaliLink::with('wali')->where('seeker_user_id', $user->id)->get();
+        $existingLinks = WaliLink::with('wali')->where('seeker_user_id', $user->id)->where('status', '!=', 'revoked')->latest()->get();
 
         return view('wali.link', compact('user', 'existingLinks'));
     }
@@ -89,7 +97,7 @@ class WaliController extends Controller
                             $q->where('wali_user_id', $wali->id)
                                 ->orWhere('wali_email', $normalizedEmail);
                         })
-                        ->whereIn('status', ['pending', 'active'])
+                        ->where(fn ($q) => $q->where('status', 'active')->orWhere(fn ($pending) => $pending->awaitingReply()))
                         ->exists();
 
                     if ($alreadyLinked) {
@@ -120,6 +128,36 @@ class WaliController extends Controller
         ]);
 
         return back()->with('success', 'Guardian (Wali) link configured! Communication and interest requests will follow your chosen guardian permission settings.');
+    }
+
+    /**
+     * Either side can end the connection. A seeker can also withdraw an unanswered invitation.
+     */
+    public function endLink(int $id): RedirectResponse
+    {
+        $user = Auth::user();
+        $link = WaliLink::with(['seeker', 'wali'])->findOrFail($id);
+        $isSeeker = $link->seeker_user_id === $user->id;
+
+        abort_unless($isSeeker || $link->isFor($user), 404);
+
+        $wasActive = $link->isActive();
+
+        if (! $wasActive && ! ($isSeeker && $link->isPending())) {
+            return back()->with('error', 'This guardian connection has already ended.');
+        }
+
+        $this->waliService->endWaliLink($link, $user);
+
+        AuditLog::record($user->id, $wasActive ? 'wali_link_ended' : 'wali_invitation_withdrawn', 'WaliLink', $link->id, [
+            'ended_by' => $isSeeker ? 'seeker' : 'wali',
+        ]);
+
+        return back()->with('success', match (true) {
+            ! $wasActive => 'Invitation withdrawn.',
+            $isSeeker => 'Your guardian has been removed, and we have told them.',
+            default => "You are no longer the guardian of {$link->seeker->name}. We have told them.",
+        });
     }
 
     public function approveInterest(int $interestId): RedirectResponse
@@ -155,69 +193,73 @@ class WaliController extends Controller
     }
 
     /**
-     * Show guardian invitation page via email link.
+     * Show guardian invitation page via email link. Only the invited account sees who sent it.
      */
-    public function showInvitation(string $token): View
+    public function showInvitation(string $token): Response
     {
-        $link = WaliLink::with(['seeker.profile.primaryPhoto'])
-            ->where('invite_token', $token)
-            ->firstOrFail();
+        $link = WaliLink::where('invite_token', $token)->firstOrFail();
 
-        return view('wali.invitation', compact('link'));
+        if (! $link->isFor(Auth::user())) {
+            if (Auth::guest()) {
+                redirect()->setIntendedUrl(route('wali.invite.show', $token));
+            }
+
+            return response()->view('wali.invitation-locked', [], Auth::guest() ? 200 : 403);
+        }
+
+        $link->load('seeker.profile.primaryPhoto');
+
+        return response()->view('wali.invitation', compact('link'));
     }
 
     /**
      * Accept guardian invitation.
      */
-    public function acceptInvitation(Request $request, string $token): RedirectResponse
+    public function acceptInvitation(string $token): RedirectResponse
     {
-        $link = WaliLink::with('seeker')->where('invite_token', $token)->firstOrFail();
+        $wali = Auth::user();
+        $link = $this->findInvitationFor($wali, $token);
 
-        if ($link->status === 'active') {
-            if (Auth::check()) {
-                return redirect()->route('wali.dashboard')->with('info', 'This Guardian connection is already active.');
-            }
-
-            return redirect()->route('login')->with('info', 'This Guardian connection is already active. Please sign in to your dashboard.');
+        if ($link->isActive()) {
+            return redirect()->route('wali.dashboard')->with('info', 'This Guardian connection is already active.');
         }
 
-        $currentUser = Auth::user();
-
-        // Link user ID directly if logged in
-        $this->waliService->approveWaliLink($link, $currentUser);
-
-        AuditLog::record(
-            $currentUser?->id ?? $link->seeker_user_id,
-            'wali_invitation_accepted',
-            'WaliLink',
-            $link->id,
-            ['email' => $link->wali_email]
-        );
-
-        if ($currentUser) {
-            return redirect()->route('wali.dashboard')->with('success', "Alhamdulillah! You have successfully confirmed guardianship for {$link->seeker->name}.");
+        if (! $link->isPending() || $link->isExpired()) {
+            return redirect()->route('wali.invite.show', $token)->with('error', 'This invitation can no longer be accepted.');
         }
 
-        return redirect()->route('login')->with('success', "Alhamdulillah! You have confirmed guardianship for {$link->seeker->name}. Please sign in to chaperone and supervise discussions.");
+        $this->waliService->approveWaliLink($link, $wali);
+
+        AuditLog::record($wali->id, 'wali_invitation_accepted', 'WaliLink', $link->id, ['email' => $link->wali_email]);
+
+        return redirect()->route('wali.dashboard')->with('success', "Alhamdulillah! You have successfully confirmed guardianship for {$link->seeker->name}.");
     }
 
     /**
-     * Decline guardian invitation.
+     * Decline guardian invitation. A connection that is already active cannot be ended from the emailed link.
      */
-    public function declineInvitation(Request $request, string $token): RedirectResponse
+    public function declineInvitation(string $token): RedirectResponse
     {
-        $link = WaliLink::where('invite_token', $token)->firstOrFail();
+        $wali = Auth::user();
+        $link = $this->findInvitationFor($wali, $token);
+
+        if (! $link->isPending()) {
+            return redirect()->route('wali.invite.show', $token)->with('error', 'This invitation has already been answered.');
+        }
 
         $this->waliService->declineWaliLink($link);
 
-        AuditLog::record(
-            Auth::id() ?? $link->seeker_user_id,
-            'wali_invitation_declined',
-            'WaliLink',
-            $link->id,
-            ['email' => $link->wali_email]
-        );
+        AuditLog::record($wali->id, 'wali_invitation_declined', 'WaliLink', $link->id, ['email' => $link->wali_email]);
 
         return redirect()->route('landing')->with('info', 'Guardian connection request has been declined.');
+    }
+
+    private function findInvitationFor(User $user, string $token): WaliLink
+    {
+        $link = WaliLink::with('seeker')->where('invite_token', $token)->firstOrFail();
+
+        abort_unless($link->isFor($user), 403, 'This invitation was sent to a different account.');
+
+        return $link;
     }
 }

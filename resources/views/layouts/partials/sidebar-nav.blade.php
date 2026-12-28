@@ -58,6 +58,11 @@
                 @endif
 
                 @if($isSuperAdmin || $user->hasPermission('manage_reports'))
+                    <a href="{{ route('admin.members') }}"
+                       class="flex items-center gap-3 px-3 py-2 rounded-[var(--radius-sm)] text-xs font-semibold transition {{ request()->routeIs('admin.members*') ? 'bg-[var(--sidebar-active)] text-white shadow-[inset_2px_0_0_var(--sidebar-gold)]' : 'text-[var(--sidebar-text)] hover:bg-[var(--sidebar-hover)] hover:text-white' }}">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        <span class="flex-1">Members</span>
+                    </a>
                     <a href="{{ route('admin.reports') }}"
                        class="flex items-center justify-between px-3 py-2 rounded-[var(--radius-sm)] text-xs font-semibold transition {{ request()->routeIs('admin.reports') ? 'bg-[var(--sidebar-active)] text-white shadow-[inset_2px_0_0_var(--sidebar-gold)]' : 'text-[var(--sidebar-text)] hover:bg-[var(--sidebar-hover)] hover:text-white' }}">
                         <div class="flex items-center gap-3">

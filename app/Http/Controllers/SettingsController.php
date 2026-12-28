@@ -60,7 +60,10 @@ class SettingsController extends Controller
         ];
 
         if ($user->isSeeker()) {
-            $rules['gender'] = ['nullable', 'in:male,female'];
+            // Gender decides who a member can see and message, so once set only staff can correct it.
+            if (! $user->gender) {
+                $rules['gender'] = ['nullable', 'in:male,female'];
+            }
             $rules['dob'] = ['nullable', function (string $attribute, mixed $value, \Closure $fail): void {
                 if (! $value) {
                     return;
@@ -107,7 +110,7 @@ class SettingsController extends Controller
         }
 
         if ($user->isSeeker()) {
-            if (isset($validated['gender'])) {
+            if (! $user->gender && isset($validated['gender'])) {
                 $userData['gender'] = $validated['gender'];
             }
             if (array_key_exists('dob', $validated)) {
@@ -136,7 +139,7 @@ class SettingsController extends Controller
         $user->fill($userData);
 
         // The badge vouches for the details on the reviewed ID, so it does not carry over to different ones.
-        $badgeRemoved = $user->is_verified && ! $user->isModerator() && $user->isDirty(['name', 'dob', 'gender']);
+        $badgeRemoved = $user->is_verified && ! $user->isModerator() && $user->isDirty(['name', 'dob']);
         if ($badgeRemoved) {
             $user->is_verified = false;
         }
@@ -162,7 +165,7 @@ class SettingsController extends Controller
             : 'Your personal account information has been updated successfully.';
 
         if ($badgeRemoved) {
-            $message .= ' Your ID verified badge was removed because your name, date of birth or gender changed. Send your ID again from your profile to get it back.';
+            $message .= ' Your ID verified badge was removed because your name or date of birth changed. Send your ID again from your profile to get it back.';
         }
 
         return back()->with('success', $message);

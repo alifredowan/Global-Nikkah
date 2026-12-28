@@ -15,12 +15,13 @@
         return [route('discovery.index', array_filter($query, filled(...))), $isActive];
     };
 
+    $canUseAdvancedFilters = $quotaStats['can_use_advanced_filters'];
     $viewerAge = Auth::user()->age;
     $quickFilters = array_filter([
-        'Prays five times' => ['prayer_frequency' => '5x_daily'],
+        'Prays five times' => $canUseAdvancedFilters ? ['prayer_frequency' => '5x_daily'] : null,
         'Close to my age' => $viewerAge ? ['age_min' => max(18, $viewerAge - 5), 'age_max' => $viewerAge + 5] : null,
         'In my country' => $userProfile?->country ? ['country' => $userProfile->country] : null,
-        'My madhhab' => $userProfile?->sect_madhhab ? ['sect' => $userProfile->sect_madhhab] : null,
+        'My madhhab' => $canUseAdvancedFilters && $userProfile?->sect_madhhab ? ['sect' => $userProfile->sect_madhhab] : null,
         'Wali involved' => ['wali_required' => '1'],
         'Never married' => ['marital_status' => 'never_married'],
     ]);

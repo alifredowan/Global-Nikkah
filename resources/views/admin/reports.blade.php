@@ -26,8 +26,12 @@
                     @forelse($reports as $r)
                         <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
                             <td class="p-4">
-                                <strong class="text-slate-900 dark:text-white block font-semibold text-sm">{{ $r->reported->name }}</strong>
-                                <span class="text-slate-400 dark:text-slate-500">Account status: {{ $r->reported->is_active ? 'Active' : 'Suspended' }}</span>
+                                @if($r->reported->isModerator())
+                                    <strong class="text-slate-900 dark:text-white block font-semibold text-sm">{{ $r->reported->name }}</strong>
+                                @else
+                                    <a href="{{ route('admin.members.show', $r->reported_id) }}" class="block text-sm font-semibold text-slate-900 underline underline-offset-4 dark:text-white">{{ $r->reported->name }}</a>
+                                @endif
+                                <span class="text-slate-400 dark:text-slate-500">Account status: {{ $r->reported->is_active ? 'Active' : ($r->reported->isSuspended() ? 'Suspended' : 'Closed by member') }}</span>
                             </td>
                             <td class="p-4">
                                 <span class="font-semibold text-slate-700 dark:text-slate-300">{{ $r->reporter->name }}</span>

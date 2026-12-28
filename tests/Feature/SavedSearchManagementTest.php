@@ -18,7 +18,7 @@ class SavedSearchManagementTest extends TestCase
         $response = $this->actingAs($user)->post(route('discovery.save-search'), [
             'title' => 'Family shortlist',
             'country' => 'Italy',
-            'prayer_frequency' => '5x_daily',
+            'city' => 'Milan',
             'wali_required' => '1',
             'unexpected_value' => 'should not be stored',
         ]);
@@ -28,7 +28,7 @@ class SavedSearchManagementTest extends TestCase
 
         $this->assertSame([
             'country' => 'Italy',
-            'prayer_frequency' => '5x_daily',
+            'city' => 'Milan',
             'wali_required' => '1',
         ], $savedSearch->filters);
         $this->assertArrayNotHasKey('unexpected_value', $savedSearch->filters);

@@ -89,6 +89,7 @@ class MessageApiController extends Controller
         $isViewOnlyChaperone = $conversation->participants->firstWhere('id', $user->id)?->pivot->role === 'wali_chaperone'
             && WaliLink::where('wali_user_id', $user->id)
                 ->whereIn('seeker_user_id', $conversation->participants->pluck('id'))
+                ->where('status', 'active')
                 ->where('permission_level', 'view_only')
                 ->exists();
 

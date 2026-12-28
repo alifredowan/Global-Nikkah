@@ -112,7 +112,7 @@ class QuotaService
                 'views_limit' => 'Unlimited',
                 'interests_used' => Interest::where('sender_id', $user->id)->whereDate('created_at', now()->toDateString())->count(),
                 'interests_limit' => 'Unlimited',
-                'can_use_advanced_filters' => true,
+                'can_use_advanced_filters' => $user->canUseAdvancedFilters(),
             ];
         }
 
@@ -132,7 +132,7 @@ class QuotaService
             'interests_used' => $interestsUsed,
             'interests_limit' => $limits['daily_interests'],
             'interests_remaining' => max(0, $limits['daily_interests'] - $interestsUsed),
-            'can_use_advanced_filters' => false,
+            'can_use_advanced_filters' => $user->canUseAdvancedFilters(),
         ];
     }
 }

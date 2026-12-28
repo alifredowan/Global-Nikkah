@@ -51,6 +51,7 @@ class WaliConnectionRequestNotification extends Notification implements ShouldQu
             ->line('• Be present in chaperoned conversations to safeguard modesty and Islamic etiquette.')
             ->line('• Help review family matrimonial biodatas and ensure genuine compatibility.')
             ->action('Review & Approve Guardian Connection', $actionUrl)
+            ->line('Sign in with the account that uses this email address to answer. The invitation works for '.WaliLink::INVITATION_DAYS.' days.')
             ->line('If this request was made by mistake or you are not able to act as guardian, you may decline the request via the link above.')
             ->salutation('Warm regards, The Global Nikkah Team');
     }

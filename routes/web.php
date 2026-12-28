@@ -50,13 +50,13 @@ Route::post('/email/resend', [AuthController::class, 'resendVerification'])
     ->middleware('throttle:10,1')
     ->name('verification.send');
 
-// Wali (Guardian) Email Invitation Approval (Public Token)
+// Wali (Guardian) Email Invitation. Only the invited account, signed in, can answer it.
 Route::get('/wali/invite/{token}', [WaliController::class, 'showInvitation'])->name('wali.invite.show');
 Route::post('/wali/invite/{token}/accept', [WaliController::class, 'acceptInvitation'])
-    ->middleware('throttle:10,10')
+    ->middleware(['auth', 'verified', 'throttle:10,10'])
     ->name('wali.invite.accept');
 Route::post('/wali/invite/{token}/decline', [WaliController::class, 'declineInvitation'])
-    ->middleware('throttle:10,10')
+    ->middleware(['auth', 'verified', 'throttle:10,10'])
     ->name('wali.invite.decline');
 
 // Payment Gateway Webhooks (Public)
@@ -215,6 +215,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/wali/link', [WaliController::class, 'linkStore'])
         ->middleware('throttle:5,10')
         ->name('wali.link.store');
+    Route::post('/wali/link/{id}/end', [WaliController::class, 'endLink'])
+        ->middleware('throttle:10,10')
+        ->name('wali.link.end');
     Route::get('/wali/dashboard', [WaliController::class, 'dashboard'])->name('wali.dashboard');
     Route::post('/wali/interests/{id}/approve', [WaliController::class, 'approveInterest'])
         ->middleware('throttle:20,1')
@@ -296,6 +299,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::post('/reports/{id}/action', [AdminController::class, 'actionReport'])
                 ->middleware('throttle:30,1')
                 ->name('reports.action');
+
+            Route::get('/members', [AdminController::class, 'members'])->name('members');
+            Route::get('/members/{id}', [AdminController::class, 'member'])->name('members.show');
+            Route::post('/members/{id}/suspend', [AdminController::class, 'suspendMember'])
+                ->middleware('throttle:30,1')
+                ->name('members.suspend');
+            Route::post('/members/{id}/reinstate', [AdminController::class, 'reinstateMember'])
+                ->middleware('throttle:30,1')
+                ->name('members.reinstate');
+            Route::post('/members/{id}/gender', [AdminController::class, 'correctMemberGender'])
+                ->middleware('throttle:30,1')
+                ->name('members.gender');
         });
 
         // Audit Logs (view_audit_logs permission)

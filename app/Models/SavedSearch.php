@@ -10,6 +10,9 @@ class SavedSearch extends Model
 {
     use HasFactory;
 
+    /** Search filters that need a plan with advanced filters. */
+    public const ADVANCED_FILTERS = ['sect', 'prayer_frequency', 'education_level'];
+
     protected $fillable = [
         'user_id',
         'title',

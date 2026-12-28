@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Admin\ComplianceController;
+use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\PhotoReviewController;
 use App\Http\Controllers\Admin\PlatformSettingController;
@@ -118,6 +119,31 @@ class AdminController extends Controller
     public function actionReport(Request $request, int $id): RedirectResponse
     {
         return app(ReportController::class)->action($request, $id);
+    }
+
+    public function members(Request $request): View
+    {
+        return app(MemberController::class)->index($request);
+    }
+
+    public function member(int $id): View
+    {
+        return app(MemberController::class)->show($id);
+    }
+
+    public function suspendMember(Request $request, int $id): RedirectResponse
+    {
+        return app(MemberController::class)->suspend($request, $id);
+    }
+
+    public function reinstateMember(int $id): RedirectResponse
+    {
+        return app(MemberController::class)->reinstate($id);
+    }
+
+    public function correctMemberGender(Request $request, int $id): RedirectResponse
+    {
+        return app(MemberController::class)->correctGender($request, $id);
     }
 
     public function packages(): View

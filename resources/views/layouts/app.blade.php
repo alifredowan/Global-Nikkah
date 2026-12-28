@@ -414,6 +414,7 @@
                              { name: 'Photo Checks', cat: 'Admin', icon: '📷', url: '{{ route('admin.photos') }}' },
                              @endif
                              @if(Auth::user()->hasPermission('manage_reports'))
+                             { name: 'Members', cat: 'Admin', icon: '👥', url: '{{ route('admin.members') }}' },
                              { name: 'User Safety Reports', cat: 'Admin', icon: '🚩', url: '{{ route('admin.reports') }}' },
                              @endif
                              @if(Auth::user()->hasPermission('manage_settings'))

@@ -131,6 +131,12 @@
                                         <span class="leading-relaxed">{{ preg_replace('/\s*\(FR-[^)]*\)/', '', $featureItem) }}</span>
                                     </li>
                                 @endforeach
+                                @if($plan->advanced_filters)
+                                    <li class="flex items-start gap-2.5">
+                                        <svg class="w-4 h-4 text-[var(--brand-primary)] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                                        <span>Search by sect and prayer</span>
+                                    </li>
+                                @endif
                             @else
                                 <li class="flex items-start gap-2.5">
                                     <svg class="w-4 h-4 text-[var(--brand-primary)] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
@@ -143,7 +149,7 @@
                                 @if($plan->advanced_filters)
                                     <li class="flex items-start gap-2.5">
                                         <svg class="w-4 h-4 text-[var(--brand-primary)] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-                                        <span>Advanced religious criteria (Sect, Madhhab, Halal lifestyle)</span>
+                                        <span>Search by sect and prayer</span>
                                     </li>
                                 @endif
                                 @if($plan->profile_boost)

@@ -14,7 +14,7 @@ class SavedSearchAlertService
             return;
         }
 
-        $savedSearches = SavedSearch::with('user')
+        $savedSearches = SavedSearch::with('user.activeSubscription')
             ->where('alerts_enabled', true)
             ->whereHas('user', function ($query) use ($candidate) {
                 $query->where('id', '!=', $candidate->id)
@@ -39,7 +39,14 @@ class SavedSearchAlertService
 
     private function matches(SavedSearch $savedSearch, User $candidate): bool
     {
-        $filters = collect($savedSearch->filters ?? [])->filter(fn ($value): bool => filled($value));
+        $savedFilters = array_filter($savedSearch->filters ?? [], fn ($value): bool => filled($value));
+        $filters = collect($savedSearch->user->allowedSearchFilters($savedFilters));
+
+        // Nothing is left of a search made only of filters the member's plan no longer includes.
+        if ($savedFilters !== [] && $filters->isEmpty()) {
+            return false;
+        }
+
         $profile = $candidate->profile;
 
         if ($filters->has('country') && ! $this->contains($profile->country, $filters->get('country'))) {

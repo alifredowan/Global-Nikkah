@@ -126,6 +126,17 @@
                         This guardian connection request has been declined.
                     </p>
                 </div>
+            @elseif(! $link->isPending())
+                <div class="p-4 rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-default)] text-center">
+                    <h4 class="text-sm font-bold text-[var(--text-primary)]">This invitation is no longer open</h4>
+                </div>
+            @elseif($link->isExpired())
+                <div class="p-4 rounded-2xl bg-[var(--bg-subtle)] border border-[var(--border-default)] text-center space-y-1">
+                    <h4 class="text-sm font-bold text-[var(--text-primary)]">This invitation has expired</h4>
+                    <p class="text-xs text-[var(--text-secondary)]">
+                        Ask {{ $link->seeker->name }} to send you a new one from their guardian page.
+                    </p>
+                </div>
             @else
                 <div class="space-y-3 pt-2">
                     <form action="{{ route('wali.invite.accept', $link->invite_token) }}" method="POST">

@@ -22,9 +22,7 @@ Broadcast::channel('conversation.{id}', function ($user, $id) {
     $participantUserIds = ConversationParticipant::where('conversation_id', $id)->pluck('user_id');
 
     $isActiveWali = WaliLink::whereIn('seeker_user_id', $participantUserIds)
-        ->where(function ($q) use ($user) {
-            $q->where('wali_user_id', $user->id)->orWhere('wali_email', $user->email);
-        })
+        ->addressedTo($user)
         ->where('status', 'active')
         ->exists();
 

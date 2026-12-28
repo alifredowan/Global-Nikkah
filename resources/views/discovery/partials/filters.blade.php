@@ -22,6 +22,7 @@
         'sect' => ['Sect / madhhab', ['Sunni - Hanafi' => 'Sunni, Hanafi', "Sunni - Shafi'i" => "Sunni, Shafi'i", 'Sunni - Maliki' => 'Sunni, Maliki', 'Sunni - Hanbali' => 'Sunni, Hanbali', 'Shia - Jafari' => "Shia, Ja'fari", 'Muslim (Unspecified)' => 'Muslim, unspecified']],
         'prayer_frequency' => ['Prayer', ['5x_daily' => 'Five times a day', 'occasional' => 'Most prayers, striving', 'rarely' => 'Jummah and Eid']],
     ] as $field => [$label, $options])
+        @continue(! $canUseAdvancedFilters && in_array($field, \App\Models\SavedSearch::ADVANCED_FILTERS, true))
         <div>
             <label for="{{ $prefix }}-{{ $field }}" class="field-label">{{ $label }}</label>
             <select id="{{ $prefix }}-{{ $field }}" name="{{ $field }}" class="field-input">
@@ -37,6 +38,13 @@
         <input type="checkbox" name="wali_required" value="1" @checked(request('wali_required')) class="h-4 w-4 accent-[var(--accent-primary)]">
         <span>Only profiles with wali involvement</span>
     </label>
+
+    @unless($canUseAdvancedFilters)
+        <p class="rounded-[var(--radius-sm)] bg-[var(--bg-subtle)] p-3 text-sm text-[var(--text-secondary)]">
+            Searching by sect and prayer comes with a paid pass.
+            <a href="{{ route('subscription.pricing') }}" class="font-semibold text-[var(--accent-text)] underline underline-offset-4">See passes</a>
+        </p>
+    @endunless
 
     <div class="flex gap-2 pt-1">
         <button type="submit" class="btn-primary flex-1">Show results</button>

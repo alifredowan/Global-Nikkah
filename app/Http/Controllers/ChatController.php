@@ -35,10 +35,7 @@ class ChatController extends Controller
         $user = Auth::user();
 
         // If current user is a Wali, ensure they are synced as chaperone to all of their wards' conversations
-        $wardIds = WaliLink::where(function ($q) use ($user) {
-            $q->where('wali_user_id', $user->id)
-                ->orWhere('wali_email', $user->email);
-        })
+        $wardIds = WaliLink::addressedTo($user)
             ->where('status', 'active')
             ->pluck('seeker_user_id');
 
@@ -195,6 +192,7 @@ class ChatController extends Controller
         if ($myPivot && $myPivot->role === 'wali_chaperone') {
             $waliLink = WaliLink::where('wali_user_id', $user->id)
                 ->whereIn('seeker_user_id', $conversation->participants->pluck('id'))
+                ->where('status', 'active')
                 ->where('permission_level', 'view_only')
                 ->first();
 
@@ -326,10 +324,7 @@ class ChatController extends Controller
 
         $participantIds = $conversation->participants->pluck('id');
         $isWaliOfParticipant = WaliLink::whereIn('seeker_user_id', $participantIds)
-            ->where(function ($q) use ($user) {
-                $q->where('wali_user_id', $user->id)
-                    ->orWhere('wali_email', $user->email);
-            })
+            ->addressedTo($user)
             ->where('status', 'active')
             ->exists();
 

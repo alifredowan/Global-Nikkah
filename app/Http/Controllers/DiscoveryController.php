@@ -48,6 +48,9 @@ class DiscoveryController extends Controller
         $currentUser = Auth::user();
         $userProfile = $currentUser->profile;
 
+        // Drop filters outside the member's plan here, so the results, page links and saved searches all agree.
+        $request->query->replace($currentUser->allowedSearchFilters($request->query->all()));
+
         // Determine strict target opposite gender
         // Male logged in -> ONLY female seeker profiles
         // Female logged in -> ONLY male seeker profiles
@@ -69,12 +72,6 @@ class DiscoveryController extends Controller
                     ->where('marital_status', '!=', 'married')
                     ->where('gender', $targetGender);
             });
-
-        // Advanced filter gating check:
-        $isSearching = $request->filled('sect') || $request->filled('prayer_frequency');
-        if ($isSearching && ! $currentUser->isPremium() && ! $currentUser->isAdmin()) {
-            // Free members can still filter by basic fields: age, country, marital_status
-        }
 
         // Basic Filters
         if ($request->filled('country')) {
@@ -260,6 +257,14 @@ class DiscoveryController extends Controller
             ]),
             fn ($value): bool => filled($value)
         );
+
+        $allowedFilters = Auth::user()->allowedSearchFilters($filters);
+
+        if ($filters !== [] && $allowedFilters === []) {
+            return back()->with('error', 'Sect, prayer and education filters come with a paid pass. Add another filter to save this search.');
+        }
+
+        $filters = $allowedFilters;
 
         SavedSearch::create([
             'user_id' => Auth::id(),

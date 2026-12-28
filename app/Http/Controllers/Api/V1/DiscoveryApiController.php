@@ -40,7 +40,8 @@ class DiscoveryApiController extends Controller
         if ($request->filled('country')) {
             $query->where('country', $request->country);
         }
-        if ($request->filled('sect')) {
+        $canUseAdvancedFilters = $user->canUseAdvancedFilters();
+        if ($request->filled('sect') && $canUseAdvancedFilters) {
             $query->where('sect_madhhab', $request->sect);
         }
 
@@ -57,6 +58,7 @@ class DiscoveryApiController extends Controller
         return response()->json([
             'status' => 'success',
             'data' => $profiles,
+            'ignored_filters' => $request->filled('sect') && ! $canUseAdvancedFilters ? ['sect'] : [],
         ]);
     }
 

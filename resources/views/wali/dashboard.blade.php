@@ -112,6 +112,21 @@
             @endforelse
         </div>
 
+        @if($invitations->isNotEmpty())
+            <section class="space-y-4" aria-labelledby="guardian-invitations">
+                <h2 id="guardian-invitations" class="border-b border-[var(--border-subtle)] pb-3 font-serif text-lg font-semibold text-[var(--text-primary)]">Invitations waiting for you</h2>
+                @foreach($invitations as $invitation)
+                    <div class="card-ledger flex flex-wrap items-center justify-between gap-4 bg-[var(--bg-surface)] p-5">
+                        <p class="min-w-0 text-sm text-[var(--text-primary)]">
+                            <strong class="break-words">{{ $invitation->seeker->name }}</strong> asked you to be their wali.
+                            <span class="block text-xs text-[var(--text-muted)]">Answer by {{ $invitation->created_at->addDays(\App\Models\WaliLink::INVITATION_DAYS)->format('d/m/Y') }}</span>
+                        </p>
+                        <a href="{{ route('wali.invite.show', $invitation->invite_token) }}" class="btn-primary">See invitation</a>
+                    </div>
+                @endforeach
+            </section>
+        @endif
+
         <!-- My Linked Wards -->
         <div class="space-y-4">
             <div class="border-b border-[var(--border-subtle)] pb-3">
@@ -136,10 +151,17 @@
                                 </p>
                             </div>
                         </div>
-                        <a href="{{ route('discovery.show', $wardLink->seeker_user_id) }}" class="text-xs font-semibold text-[var(--accent-text)] hover:text-[var(--brand-primary)] shrink-0 transition flex items-center gap-1">
-                            <span>Profile</span>
-                            <span aria-hidden="true">&rarr;</span>
-                        </a>
+                        <div class="flex shrink-0 flex-col items-end gap-2">
+                            <a href="{{ route('discovery.show', $wardLink->seeker_user_id) }}" class="text-xs font-semibold text-[var(--accent-text)] hover:text-[var(--brand-primary)] shrink-0 transition flex items-center gap-1">
+                                <span>Profile</span>
+                                <span aria-hidden="true">&rarr;</span>
+                            </a>
+                            <form action="{{ route('wali.link.end', $wardLink) }}" method="POST"
+                                  onsubmit="return confirm('Stop being this person\'s guardian? You will leave their conversations and we will tell them.')">
+                                @csrf
+                                <button type="submit" class="min-h-10 cursor-pointer text-xs font-semibold text-[var(--color-danger)] underline underline-offset-4">Step down</button>
+                            </form>
+                        </div>
                     </div>
                 @empty
                     <div class="col-span-full card-ledger p-8 text-center text-xs text-[var(--text-muted)] bg-[var(--bg-surface)]">

@@ -106,7 +106,7 @@
                         </div>
 
                         @if($user->is_verified && ! $user->isModerator())
-                            <p class="text-xs text-[var(--text-secondary)]">Your ID is verified. Changing your name, date of birth or gender removes the badge until your ID is reviewed again.</p>
+                            <p class="text-xs text-[var(--text-secondary)]">Your ID is verified. Changing your name or date of birth removes the badge until your ID is reviewed again.</p>
                         @endif
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -139,13 +139,20 @@
 
                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
                                     <div>
-                                        <label for="gender" class="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">
-                                            Gender
-                                        </label>
-                                        <select id="gender" name="gender" class="w-full h-11 px-3.5 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-canvas)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--brand-primary)]">
-                                            <option value="male" {{ old('gender', $user->gender) === 'male' ? 'selected' : '' }}>Brother (Groom)</option>
-                                            <option value="female" {{ old('gender', $user->gender) === 'female' ? 'selected' : '' }}>Sister (Bride)</option>
-                                        </select>
+                                        @if($user->gender)
+                                            <span class="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">Gender</span>
+                                            <div class="w-full h-11 px-3.5 rounded-[var(--radius-md)] border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)] text-sm flex items-center">{{ $user->gender === 'female' ? 'Sister (Bride)' : 'Brother (Groom)' }}</div>
+                                            <p class="mt-1.5 text-[11px] text-[var(--text-muted)]">This cannot be changed here. <a href="{{ route('contact') }}" class="underline">Contact us</a> if it is wrong.</p>
+                                        @else
+                                            <label for="gender" class="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">
+                                                Gender
+                                            </label>
+                                            <select id="gender" name="gender" class="w-full h-11 px-3.5 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-canvas)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--brand-primary)]">
+                                                <option value="">Choose</option>
+                                                <option value="male" {{ old('gender', $user->gender) === 'male' ? 'selected' : '' }}>Brother (Groom)</option>
+                                                <option value="female" {{ old('gender', $user->gender) === 'female' ? 'selected' : '' }}>Sister (Bride)</option>
+                                            </select>
+                                        @endif
                                     </div>
 
                                     <div>

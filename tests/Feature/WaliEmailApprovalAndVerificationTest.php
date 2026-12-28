@@ -188,7 +188,9 @@ class WaliEmailApprovalAndVerificationTest extends TestCase
             'invite_token' => 'secure-invite-token-456',
         ]);
 
-        $response = $this->get(route('wali.invite.show', 'secure-invite-token-456'));
+        $wali = User::factory()->create(['role' => 'wali', 'email' => 'farooq@example.com', 'is_active' => true]);
+
+        $response = $this->actingAs($wali)->get(route('wali.invite.show', 'secure-invite-token-456'));
 
         $response->assertStatus(200);
         $response->assertSee('Amina Seeker');
@@ -237,7 +239,9 @@ class WaliEmailApprovalAndVerificationTest extends TestCase
             'invite_token' => 'secure-decline-token-999',
         ]);
 
-        $response = $this->post(route('wali.invite.decline', 'secure-decline-token-999'));
+        $wali = User::factory()->create(['role' => 'wali', 'email' => 'zaid@example.com', 'is_active' => true]);
+
+        $response = $this->actingAs($wali)->post(route('wali.invite.decline', 'secure-decline-token-999'));
 
         $response->assertRedirect(route('landing'));
         $link->refresh();

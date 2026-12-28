@@ -10,6 +10,18 @@ class Report extends Model
 {
     use HasFactory;
 
+    /** What a warned member is told, by report reason. */
+    public const WARNING_MESSAGES = [
+        'inappropriate_language' => 'Your messages used disrespectful or inappropriate language.',
+        'unsolicited_contact_push' => 'You pushed another member to move the conversation off the platform.',
+        'harassment' => 'You put pressure on another member or made them uncomfortable.',
+        'money_request' => 'You asked another member for money or gifts.',
+        'fake_profile' => 'Some details on your profile look misleading.',
+        'external_solicitation' => 'You used the platform for advertising or spam.',
+        'contact_sharing_violation' => 'You shared contact details before it was allowed.',
+        'other' => 'Your activity broke our community rules.',
+    ];
+
     protected $fillable = [
         'reporter_id',
         'reported_id',

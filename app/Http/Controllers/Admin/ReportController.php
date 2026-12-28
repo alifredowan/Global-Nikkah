@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Report;
+use App\Notifications\AccountWarningNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -31,12 +32,23 @@ class ReportController extends Controller
         $admin = Auth::user();
         $report = Report::findOrFail($id);
 
+        if ($report->status !== 'pending') {
+            return back()->with('error', 'This report has already been handled.');
+        }
+
         $action = $request->action;
         $reportedUser = $report->reported;
 
         if ($action === 'suspend' || $action === 'ban') {
-            $reportedUser->update(['is_active' => false]);
-            $reportedUser->tokens()->delete();
+            if ($reportedUser->isModerator()) {
+                return back()->with('error', 'This is a staff account. A super admin can close it from the staff page.');
+            }
+
+            $reportedUser->suspend();
+        }
+
+        if ($action === 'warn') {
+            $reportedUser->notify(new AccountWarningNotification($report->reason));
         }
 
         $report->update([
@@ -52,6 +64,10 @@ class ReportController extends Controller
             'action' => $action,
         ]);
 
-        return back()->with('success', "Report has been successfully processed with action: {$action}.");
+        return back()->with('success', match ($action) {
+            'warn' => "{$reportedUser->name} has been warned by email and notification.",
+            'dismiss' => 'Report dismissed.',
+            default => "{$reportedUser->name} is suspended and signed out.",
+        });
     }
 }

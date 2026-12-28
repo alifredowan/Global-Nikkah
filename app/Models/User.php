@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use Database\Factories\UserFactory;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -321,6 +322,28 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->marital_status === 'married' || $this->activeMarriage() !== null;
     }
 
+    /**
+     * Everyone except staff.
+     */
+    public function scopeMembers(Builder $query): Builder
+    {
+        return $query->whereNotIn('role', ['moderator', 'admin', 'super_admin']);
+    }
+
+    /**
+     * Closed by staff. A member who closed their own account always has a deactivation reason.
+     */
+    public function isSuspended(): bool
+    {
+        return ! $this->is_active && $this->deactivation_reason === null;
+    }
+
+    public function suspend(): void
+    {
+        $this->update(['is_active' => false, 'deactivation_reason' => null]);
+        $this->tokens()->delete();
+    }
+
     // Role helpers
     public function isSuperAdmin(): bool
     {
@@ -418,6 +441,30 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isPro(): bool
     {
         return $this->isPremium();
+    }
+
+    public function canUseAdvancedFilters(): bool
+    {
+        if ($this->isAdmin() || $this->isWali()) {
+            return true;
+        }
+
+        return $this->isPremium() && ! empty(Subscription::getPlanDetails($this->plan)['advanced_filters']);
+    }
+
+    /**
+     * Take out the search filters this member's plan does not include.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<string, mixed>
+     */
+    public function allowedSearchFilters(array $filters): array
+    {
+        $hasAdvancedFilter = array_intersect_key($filters, array_flip(SavedSearch::ADVANCED_FILTERS)) !== [];
+
+        return $hasAdvancedFilter && ! $this->canUseAdvancedFilters()
+            ? array_diff_key($filters, array_flip(SavedSearch::ADVANCED_FILTERS))
+            : $filters;
     }
 
     public function isPremiumPlus(): bool

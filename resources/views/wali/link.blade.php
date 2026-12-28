@@ -164,7 +164,7 @@
                         <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                             Current Linked Guardians
                         </h3>
-                        <span class="text-xs text-[var(--text-muted)]">{{ count($existingLinks) }} linked</span>
+                        <span class="text-xs text-[var(--text-muted)]">{{ $existingLinks->filter->isActive()->count() }} linked</span>
                     </div>
 
                     <div class="space-y-3">
@@ -175,7 +175,7 @@
                                         {{ $link->wali_name ?? ($link->wali?->name ?? 'Guardian') }}
                                     </span>
                                     <span class="badge-status text-[10px] capitalize {{ $link->status === 'active' || $link->status === 'approved' ? 'text-[var(--color-success)] bg-[var(--color-success-bg)] border-[var(--color-success-border)]' : 'text-[var(--accent-text)] bg-[var(--accent-subtle)] border-[var(--accent-border)]' }}">
-                                        {{ $link->status }}
+                                        {{ $link->isExpired() ? 'expired' : $link->status }}
                                     </span>
                                 </div>
                                 <div class="mt-1.5 flex items-center gap-2 text-xs text-[var(--text-muted)] capitalize">
@@ -183,6 +183,13 @@
                                     <span>&bull;</span>
                                     <span>{{ str_replace('_', ' ', $link->permission_level) }}</span>
                                 </div>
+                                @if($link->isActive() || $link->isPending())
+                                    <form action="{{ route('wali.link.end', $link) }}" method="POST" class="mt-3"
+                                          onsubmit="return confirm('{{ $link->isActive() ? 'Remove this guardian? They will leave your conversations and we will tell them. Requests that need a guardian will wait until you link another one.' : 'Withdraw this invitation?' }}')">
+                                        @csrf
+                                        <button type="submit" class="btn-secondary w-full text-[var(--color-danger)]">{{ $link->isActive() ? 'Remove guardian' : 'Withdraw invitation' }}</button>
+                                    </form>
+                                @endif
                             </div>
                         @empty
                             <div class="py-6 text-center text-xs text-[var(--text-muted)]">
