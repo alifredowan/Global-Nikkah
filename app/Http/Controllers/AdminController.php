@@ -78,7 +78,7 @@ class AdminController extends Controller
 
     public function downloadVerificationDocument(int $id, string $type): Response
     {
-        return app(VerificationController::class)->downloadDocument($id, $type);
+        return app()->call([app(VerificationController::class), 'downloadDocument'], ['id' => $id, 'type' => $type]);
     }
 
     public function approveVerification(int $id): RedirectResponse

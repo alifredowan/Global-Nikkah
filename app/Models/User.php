@@ -46,10 +46,25 @@ class User extends Authenticatable implements MustVerifyEmail
         'deactivation_reason',
     ];
 
+    /**
+     * Contact and account details stay out of every JSON response unless the owner asks for them (see withOwnDetails).
+     */
     protected $hidden = [
         'password',
         'remember_token',
         'two_factor_secret',
+        ...self::OWNER_ONLY,
+    ];
+
+    private const OWNER_ONLY = [
+        'email',
+        'phone',
+        'dob',
+        'email_verified_at',
+        'phone_verified_at',
+        'permissions',
+        'notification_preferences',
+        'deactivation_reason',
     ];
 
     protected function casts(): array
@@ -77,6 +92,14 @@ class User extends Authenticatable implements MustVerifyEmail
             get: fn (?string $value) => $value !== null ? strtolower(trim($value)) : null,
             set: fn (?string $value) => $value !== null ? strtolower(trim($value)) : null,
         );
+    }
+
+    /**
+     * Include the private account details, for responses sent to the account's owner.
+     */
+    public function withOwnDetails(): self
+    {
+        return $this->makeVisible(self::OWNER_ONLY);
     }
 
     public function profile(): HasOne

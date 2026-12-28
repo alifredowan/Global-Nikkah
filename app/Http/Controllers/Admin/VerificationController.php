@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\VerificationRequest;
+use App\Services\VerificationDocumentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -23,7 +23,7 @@ class VerificationController extends Controller
         return view('admin.verifications', compact('verifications'));
     }
 
-    public function downloadDocument(int $id, string $type): Response
+    public function downloadDocument(VerificationDocumentService $documents, int $id, string $type): Response
     {
         if (! in_array($type, ['document', 'selfie'], true)) {
             abort(404);
@@ -32,7 +32,7 @@ class VerificationController extends Controller
         $verification = VerificationRequest::findOrFail($id);
         $path = $type === 'document' ? $verification->document_path : $verification->selfie_path;
 
-        if (! $path || ! Storage::disk('local')->exists($path)) {
+        if (! $documents->exists($path)) {
             abort(404);
         }
 
@@ -41,11 +41,11 @@ class VerificationController extends Controller
         ]);
 
         $extension = pathinfo($path, PATHINFO_EXTENSION) ?: 'bin';
-        $fullPath = Storage::disk('local')->path($path);
+        $contents = $documents->contents($path);
         $filename = "verification-{$id}-{$type}.{$extension}";
-        $mime = mime_content_type($fullPath) ?: 'application/octet-stream';
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->buffer($contents) ?: 'application/octet-stream';
 
-        return response(file_get_contents($fullPath), 200, [
+        return response($contents, 200, [
             'Content-Type' => $mime,
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
             'Cache-Control' => 'private, no-store',

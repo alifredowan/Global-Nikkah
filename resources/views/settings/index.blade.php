@@ -60,7 +60,8 @@
                         </div>
                     </div>
 
-                    <form action="{{ route('settings.profile.update') }}" method="POST" class="space-y-5">
+                    <form action="{{ route('settings.profile.update') }}" method="POST" class="space-y-5"
+                          x-data="{ email: @js(old('email', $user->email)), savedEmail: @js($user->email) }">
                         @csrf
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -85,9 +86,28 @@
                                        name="email"
                                        value="{{ old('email', $user->email) }}"
                                        required
+                                       x-model="email"
                                        class="w-full h-11 px-3.5 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-canvas)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--brand-primary)] focus:ring-1 focus:ring-[var(--brand-primary)] transition">
                             </div>
                         </div>
+
+                        <div x-show="email.trim().toLowerCase() !== savedEmail" x-cloak>
+                            <label for="email_change_password" class="block text-xs font-semibold text-[var(--text-primary)] mb-1.5">
+                                Current password, to change your email <span class="text-[var(--color-danger)]">*</span>
+                            </label>
+                            <input type="password"
+                                   id="email_change_password"
+                                   name="current_password"
+                                   autocomplete="current-password"
+                                   :required="email.trim().toLowerCase() !== savedEmail"
+                                   :disabled="email.trim().toLowerCase() === savedEmail"
+                                   class="w-full h-11 px-3.5 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--bg-canvas)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--brand-primary)] focus:ring-1 focus:ring-[var(--brand-primary)] transition">
+                            <p class="mt-1.5 text-[11px] text-[var(--text-muted)]">We will send a link to the new address, and you will need to confirm it before you continue.</p>
+                        </div>
+
+                        @if($user->is_verified && ! $user->isModerator())
+                            <p class="text-xs text-[var(--text-secondary)]">Your ID is verified. Changing your name, date of birth or gender removes the badge until your ID is reviewed again.</p>
+                        @endif
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <div>

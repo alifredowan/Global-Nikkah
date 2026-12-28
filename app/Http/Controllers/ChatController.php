@@ -126,7 +126,11 @@ class ChatController extends Controller
 
         // Ensure active Walis of all seekers in this conversation are added as chaperone participants
         if (! $this->ensureAccess($conversation, $user)) {
-            return redirect()->route('chat.index')->with('error', 'You are not a participant in this conversation.');
+            if (! $user->can('review', $conversation)) {
+                return redirect()->route('chat.index')->with('error', 'You are not a participant in this conversation.');
+            }
+
+            AuditLog::record($user->id, 'conversation_viewed_by_staff', 'Conversation', $conversation->id);
         }
 
         if ($this->hasBlockedParticipant($conversation, $user)) {
@@ -339,6 +343,6 @@ class ChatController extends Controller
             return true;
         }
 
-        return $user->isAdmin() || $user->isModerator();
+        return false;
     }
 }

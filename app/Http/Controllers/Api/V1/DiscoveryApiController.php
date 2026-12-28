@@ -49,7 +49,6 @@ class DiscoveryApiController extends Controller
         if ($user->profile) {
             $profiles->getCollection()->transform(function ($p) use ($user) {
                 $p->compatibility_score = $this->matchingEngine->computeCompatibility($user->profile, $p);
-                $this->hidePrivateCandidateFields($p->user);
 
                 return $p;
             });
@@ -114,24 +113,12 @@ class DiscoveryApiController extends Controller
         }
 
         $isPhotoVisible = $targetUser->profile?->isPhotoVisibleTo($user);
-        $this->hidePrivateCandidateFields($targetUser);
 
         return response()->json([
             'status' => 'success',
             'user' => $targetUser,
             'compatibility_score' => $compatibility,
             'is_photo_visible' => $isPhotoVisible,
-        ]);
-    }
-
-    private function hidePrivateCandidateFields(User $candidate): void
-    {
-        $candidate->makeHidden([
-            'email',
-            'phone',
-            'dob',
-            'remember_token',
-            'two_factor_secret',
         ]);
     }
 }

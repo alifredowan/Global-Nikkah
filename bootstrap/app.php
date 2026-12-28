@@ -28,6 +28,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(AddSecurityHeaders::class);
+        // Signs every other browser out once the password changes.
+        $middleware->authenticateSessions();
         $middleware->appendToGroup('web', EnsureUserIsActive::class);
 
         $middleware->validateCsrfTokens(except: [

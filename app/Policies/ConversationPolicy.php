@@ -12,11 +12,17 @@ class ConversationPolicy
      */
     public function view(User $user, Conversation $conversation): bool
     {
-        if ($user->isSuperAdmin() || $user->isModerator()) {
-            return true;
-        }
+        return $this->review($user, $conversation)
+            || $conversation->participants()->where('users.id', $user->id)->exists();
+    }
 
-        return $conversation->participants()->where('users.id', $user->id)->exists();
+    /**
+     * Staff may read a private conversation only when it was reported to them. Super admins may read any.
+     */
+    public function review(User $user, Conversation $conversation): bool
+    {
+        return $user->isSuperAdmin()
+            || ($user->isModerator() && $user->hasPermission('manage_reports') && $conversation->reports()->exists());
     }
 
     /**
@@ -46,4 +52,3 @@ class ConversationPolicy
         return true;
     }
 }
-

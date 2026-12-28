@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Models\VerificationRequest;
 use App\Services\ImageOptimizationService;
 use App\Services\SavedSearchAlertService;
+use App\Services\VerificationDocumentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -159,7 +160,7 @@ class ProfileController extends Controller
         return back()->with('success', 'Photo removed.');
     }
 
-    public function submitVerification(Request $request): RedirectResponse
+    public function submitVerification(Request $request, VerificationDocumentService $documents): RedirectResponse
     {
         $request->validate([
             'document_type' => ['required', 'in:national_id,passport,driving_license'],
@@ -175,8 +176,8 @@ class ProfileController extends Controller
             ]);
         }
 
-        $docPath = $request->file('document')->store('verifications', 'local');
-        $selfiePath = $request->hasFile('selfie') ? $request->file('selfie')->store('verifications', 'local') : null;
+        $docPath = $documents->store($request->file('document'));
+        $selfiePath = $request->hasFile('selfie') ? $documents->store($request->file('selfie')) : null;
 
         VerificationRequest::create([
             'user_id' => $user->id,

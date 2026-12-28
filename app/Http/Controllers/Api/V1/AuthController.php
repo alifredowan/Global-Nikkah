@@ -8,6 +8,7 @@ use App\Models\AuditLog;
 use App\Models\Profile;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Rules\Turnstile;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -74,6 +75,7 @@ class AuthController extends Controller
             }],
             'marital_status' => ['required', 'in:never_married,divorced,widowed,annulled'],
             'password' => ['required', 'string', 'max:72', Password::defaults()],
+            'cf-turnstile-response' => [new Turnstile],
         ], [
             'email.unique' => 'An account with this email address already exists. Please sign in or use forgot password.',
         ]);
@@ -169,7 +171,7 @@ class AuthController extends Controller
             'status' => 'success',
             'message' => 'Login successful',
             'token' => $token,
-            'user' => $user->load('profile'),
+            'user' => $user->load('profile')->withOwnDetails(),
         ]);
     }
 
@@ -177,7 +179,7 @@ class AuthController extends Controller
     {
         return response()->json([
             'status' => 'success',
-            'user' => $request->user()->load(['profile.photos', 'activeSubscription']),
+            'user' => $request->user()->load(['profile.photos', 'activeSubscription'])->withOwnDetails(),
         ]);
     }
 

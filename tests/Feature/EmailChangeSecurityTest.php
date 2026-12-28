@@ -28,6 +28,7 @@ class EmailChangeSecurityTest extends TestCase
             'name' => $user->name,
             'email' => 'new@example.com',
             'phone' => $user->phone,
+            'current_password' => 'password',
         ]);
 
         $response->assertRedirect()

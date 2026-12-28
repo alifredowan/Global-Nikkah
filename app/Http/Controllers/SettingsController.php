@@ -84,8 +84,14 @@ class SettingsController extends Controller
             $rules['country'] = ['nullable', 'string', 'max:100'];
         }
 
+        if (strtolower(trim((string) $request->input('email'))) !== $user->email) {
+            $rules['current_password'] = ['required', 'string', 'current_password'];
+        }
+
         $validated = $request->validate($rules, [
             'email.unique' => 'This email address is already in use by another account.',
+            'current_password.required' => 'Enter your current password to change your email address.',
+            'current_password.current_password' => 'That password is not correct, so your email address was not changed.',
         ]);
 
         $userData = [
@@ -126,7 +132,19 @@ class SettingsController extends Controller
             $profile->updateCompleteness();
         }
 
-        $user->update($userData);
+        $user->fill($userData);
+
+        // The badge vouches for the details on the reviewed ID, so it does not carry over to different ones.
+        $badgeRemoved = $user->is_verified && ! $user->isModerator() && $user->isDirty(['name', 'dob', 'gender']);
+        if ($badgeRemoved) {
+            $user->is_verified = false;
+        }
+
+        $user->save();
+
+        if ($badgeRemoved) {
+            AuditLog::record($user->id, 'verified_badge_removed', 'User', $user->id, ['reason' => 'identity_details_changed']);
+        }
 
         if ($emailChanged) {
             $user->tokens()->delete();
@@ -141,6 +159,10 @@ class SettingsController extends Controller
         $message = $emailChanged
             ? 'Your account details were updated. Please verify your new email address to continue using the platform.'
             : 'Your personal account information has been updated successfully.';
+
+        if ($badgeRemoved) {
+            $message .= ' Your ID verified badge was removed because your name, date of birth or gender changed. Send your ID again from your profile to get it back.';
+        }
 
         return back()->with('success', $message);
     }

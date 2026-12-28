@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\User;
 use App\Models\VerificationRequest;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
 class AccountDeletionService
@@ -26,9 +27,7 @@ class AccountDeletionService
             }
 
             foreach ($photos as $photo) {
-                foreach (['private', 'public'] as $disk) {
-                    Storage::disk($disk)->delete('blurred-photos/blurred_'.$photo->id.'.jpg');
-                }
+                File::delete(storage_path('app/blurred-photos/blurred_'.$photo->id.'.jpg'));
             }
 
             $user->tokens()->delete();
