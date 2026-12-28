@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\User;
@@ -95,7 +96,7 @@ class MessageApiController extends Controller
             return response()->json(['status' => 'error', 'message' => 'Your guardian permission is set to View Only.'], 403);
         }
 
-        $scan = $this->moderationService->scan($request->body);
+        $scan = $this->moderationService->scanMessage($request->body, $conversation, $user);
 
         $message = Message::create([
             'conversation_id' => $conversation->id,
@@ -108,6 +109,10 @@ class MessageApiController extends Controller
         $conversation->touch();
 
         $this->notificationService->messageSent($message, $conversation, $user);
+
+        if ($scan['is_flagged']) {
+            AuditLog::record($user->id, 'message_flagged', 'Message', $message->id, ['reason' => $scan['flag_reason']]);
+        }
 
         return response()->json([
             'status' => 'success',

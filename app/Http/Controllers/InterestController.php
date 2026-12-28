@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\Interest;
 use App\Models\User;
 use App\Services\MatrimonialNotificationService;
+use App\Services\MessageModerationService;
 use App\Services\QuotaService;
 use App\Services\WaliWorkflowService;
 use Illuminate\Http\RedirectResponse;
@@ -19,7 +20,8 @@ class InterestController extends Controller
     public function __construct(
         protected QuotaService $quotaService,
         protected WaliWorkflowService $waliService,
-        protected MatrimonialNotificationService $notificationService
+        protected MatrimonialNotificationService $notificationService,
+        protected MessageModerationService $moderationService
     ) {}
 
     public function index(): View
@@ -92,21 +94,31 @@ class InterestController extends Controller
 
         $requiresWali = $this->waliService->requiresWaliApproval($recipient);
 
+        $noteScan = $this->moderationService->scan((string) $request->input('note'));
+
         $interest = Interest::create([
             'sender_id' => $sender->id,
             'recipient_id' => $recipient->id,
             'status' => 'pending',
             'wali_approval_status' => $requiresWali ? 'pending' : 'not_required',
-            'message_note' => $request->input('note'),
+            'message_note' => $noteScan['sanitized_body'] ?: null,
         ]);
 
         AuditLog::record($sender->id, 'interest_sent', 'Interest', $interest->id, ['recipient_id' => $recipient->id]);
+
+        if ($noteScan['is_flagged']) {
+            AuditLog::record($sender->id, 'interest_note_flagged', 'Interest', $interest->id, ['reason' => $noteScan['flag_reason']]);
+        }
 
         $this->notificationService->interestSent($interest);
 
         $message = $requiresWali
             ? 'Interest request sent! Because this candidate has a guardian linked, communication will be chaperoned according to Islamic protocol (FR-4.3).'
             : 'Interest request sent successfully!';
+
+        if ($noteScan['is_flagged']) {
+            $message .= ' We hid part of your note, because contact details can only be shared once your families agree.';
+        }
 
         return back()->with('success', $message);
     }

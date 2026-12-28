@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\Interest;
 use App\Models\User;
 use App\Services\MatrimonialNotificationService;
+use App\Services\MessageModerationService;
 use App\Services\QuotaService;
 use App\Services\WaliWorkflowService;
 use Illuminate\Http\JsonResponse;
@@ -16,7 +18,8 @@ class InterestApiController extends Controller
     public function __construct(
         protected QuotaService $quotaService,
         protected WaliWorkflowService $waliService,
-        protected MatrimonialNotificationService $notificationService
+        protected MatrimonialNotificationService $notificationService,
+        protected MessageModerationService $moderationService
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -93,16 +96,22 @@ class InterestApiController extends Controller
             return response()->json(['status' => 'error', 'message' => 'You have already sent an interest request to this candidate.'], 409);
         }
 
+        $noteScan = $this->moderationService->scan((string) $request->input('note'));
+
         $interest = Interest::firstOrCreate([
             'sender_id' => $user->id,
             'recipient_id' => $recipient->id,
         ], [
             'status' => 'pending',
             'wali_approval_status' => $requiresWali ? 'pending' : 'not_required',
-            'message_note' => $request->input('note'),
+            'message_note' => $noteScan['sanitized_body'] ?: null,
         ]);
 
         if ($interest->wasRecentlyCreated) {
+            if ($noteScan['is_flagged']) {
+                AuditLog::record($user->id, 'interest_note_flagged', 'Interest', $interest->id, ['reason' => $noteScan['flag_reason']]);
+            }
+
             $this->notificationService->interestSent($interest);
         }
 
@@ -110,6 +119,7 @@ class InterestApiController extends Controller
             'status' => 'success',
             'message' => 'Interest sent successfully',
             'data' => $interest,
+            'safety_warning' => $noteScan['flag_reason'],
         ], 201);
     }
 

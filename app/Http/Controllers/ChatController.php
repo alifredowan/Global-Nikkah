@@ -216,7 +216,7 @@ class ChatController extends Controller
         }
 
         // Run through safety and contact scanning (FR-4.4, 6.5)
-        $scanResult = $this->moderationService->scan($request->body);
+        $scanResult = $this->moderationService->scanMessage($request->body, $conversation, $user);
 
         $message = Message::create([
             'conversation_id' => $conversation->id,
@@ -245,6 +245,8 @@ class ChatController extends Controller
                         'sender_id' => $message->sender_id,
                         'sender_name' => $user->name,
                         'body' => $message->body,
+                        'is_flagged' => true,
+                        'flag_reason' => $scanResult['flag_reason'],
                         'created_at' => $message->created_at->format('g:i A'),
                     ],
                 ]);
