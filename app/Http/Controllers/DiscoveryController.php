@@ -29,7 +29,7 @@ class DiscoveryController extends Controller
         protected PlaceService $places
     ) {}
 
-    public function index(Request $request): View
+    public function index(Request $request): View|RedirectResponse
     {
         $request->validate([
             'gender' => ['nullable', 'in:male,female'],
@@ -42,7 +42,7 @@ class DiscoveryController extends Controller
             'prayer_frequency' => ['nullable', 'in:5x_daily,occasional,rarely'],
             'education_level' => ['nullable', 'string', 'max:255'],
             'wali_required' => ['nullable', 'boolean'],
-            'sort' => ['nullable', 'in:newest,verified,complete'],
+            'sort' => ['nullable', 'in:suggested,newest,verified,complete'],
         ]);
 
         $currentUser = Auth::user();
@@ -51,15 +51,10 @@ class DiscoveryController extends Controller
         // Drop filters outside the member's plan here, so the results, page links and saved searches all agree.
         $request->query->replace($currentUser->allowedSearchFilters($request->query->all()));
 
-        // Determine strict target opposite gender
-        // Male logged in -> ONLY female seeker profiles
-        // Female logged in -> ONLY male seeker profiles
-        if ($currentUser->gender === 'male') {
-            $targetGender = 'female';
-        } elseif ($currentUser->gender === 'female') {
-            $targetGender = 'male';
-        } else {
-            $targetGender = $request->input('gender', 'female');
+        $targetGender = $currentUser->searchableGender($request->input('gender'));
+
+        if ($targetGender === null) {
+            return redirect()->route('wali.dashboard')->with('info', 'You can search once a family member has linked you as their guardian.');
         }
 
         $query = Profile::with(['user.activeSubscription', 'primaryPhoto'])
@@ -108,9 +103,9 @@ class DiscoveryController extends Controller
             $query->where('wali_required', true);
         }
 
-        $sort = in_array($request->input('sort'), ['newest', 'verified', 'complete'], true)
+        $sort = in_array($request->input('sort'), ['suggested', 'newest', 'verified', 'complete'], true)
             ? $request->input('sort')
-            : 'newest';
+            : 'suggested';
 
         if ($sort === 'verified') {
             $query->join('users as sort_users', 'sort_users.id', '=', 'profiles.user_id')
@@ -122,6 +117,11 @@ class DiscoveryController extends Controller
                 ->orderByDesc('profiles.created_at');
         } else {
             $query->orderByDesc('profiles.created_at');
+        }
+
+        $query->withBoost();
+        if ($sort === 'suggested') {
+            $query->reorder()->orderByDesc('is_boosted')->orderByDesc('profiles.created_at');
         }
 
         $profiles = $query->paginate(12)->withQueryString();
@@ -167,8 +167,12 @@ class DiscoveryController extends Controller
             return redirect()->route('discovery.index')->with('info', 'Alhamdulillah! This candidate has successfully completed their Nikah and is no longer available for matching.');
         }
 
-        if ($currentUser->role === 'seeker' && $currentUser->gender && $targetUser->gender && $currentUser->gender === $targetUser->gender) {
+        if ($currentUser->isSeeker() && ! $currentUser->canViewProfileOf($targetUser)) {
             return redirect()->route('discovery.index')->with('error', 'You can only view candidate profiles of the opposite gender.');
+        }
+
+        if (! $currentUser->canViewProfileOf($targetUser)) {
+            return redirect()->route('wali.dashboard')->with('error', 'You can only open profiles that could suit someone you are guardian for.');
         }
 
         // Enforce daily profile view limit (FR-3.4)
@@ -202,7 +206,7 @@ class DiscoveryController extends Controller
 
         // Resolve conversation if interest was accepted or conversation already exists
         $conversation = null;
-        if ($existingInterest && $existingInterest->status === 'accepted') {
+        if ($existingInterest?->canChatUnlock()) {
             $conversation = $existingInterest->conversation;
             if (! $conversation) {
                 $conversation = $this->waliWorkflowService->createOrUnlockConversation($existingInterest);

@@ -25,7 +25,11 @@ class DiscoveryApiController extends Controller
         ]);
 
         $user = $request->user();
-        $targetGender = $user->gender === 'male' ? 'female' : ($user->gender === 'female' ? 'male' : 'female');
+        $targetGender = $user->searchableGender();
+
+        if ($targetGender === null) {
+            return response()->json(['status' => 'error', 'message' => 'You can search once a family member has linked you as their guardian.'], 403);
+        }
 
         $query = Profile::with(['user', 'primaryPhoto'])
             ->where('user_id', '!=', $user->id)
@@ -34,6 +38,7 @@ class DiscoveryApiController extends Controller
             ->whereHas('user', function ($q) use ($targetGender) {
                 $q->where('is_active', true)
                     ->where('role', 'seeker')
+                    ->where('marital_status', '!=', 'married')
                     ->where('gender', $targetGender);
             });
 
@@ -45,7 +50,7 @@ class DiscoveryApiController extends Controller
             $query->where('sect_madhhab', $request->sect);
         }
 
-        $profiles = $query->paginate(15);
+        $profiles = $query->withBoost()->orderByDesc('is_boosted')->orderByDesc('profiles.created_at')->paginate(15);
 
         if ($user->profile) {
             $profiles->getCollection()->transform(function ($p) use ($user) {
@@ -89,10 +94,12 @@ class DiscoveryApiController extends Controller
             ], 403);
         }
 
-        if ($user->role === 'seeker' && $user->gender && $targetUser->gender && $user->gender === $targetUser->gender) {
+        if (! $user->canViewProfileOf($targetUser)) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'You can only view candidate profiles of the opposite gender.',
+                'message' => $user->isWali()
+                    ? 'You can only open profiles that could suit someone you are guardian for.'
+                    : 'You can only view candidate profiles of the opposite gender.',
             ], 403);
         }
 

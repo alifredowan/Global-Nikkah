@@ -53,11 +53,21 @@ class Conversation extends Model
 
     public function isLocked(): bool
     {
-        return $this->status === 'locked';
+        return $this->status === 'locked' || $this->isWaitingForWali();
     }
 
+    public function isWaitingForWali(): bool
+    {
+        return in_array($this->interest?->wali_approval_status, ['pending', 'rejected'], true);
+    }
+
+    /**
+     * The seeker on the other side. A guardian is only returned when no other seeker is left.
+     */
     public function getOtherParticipant(User $user): ?User
     {
-        return $this->participants->firstWhere('id', '!==', $user->id);
+        $others = $this->participants->where('id', '!==', $user->id);
+
+        return $others->first(fn (User $participant): bool => $participant->pivot->role !== 'wali_chaperone') ?? $others->first();
     }
 }

@@ -45,7 +45,9 @@ class InterestController extends Controller
             fn (Interest $interest): bool => $user->hasBlockedRelationshipWith($interest->recipient)
         )->values();
 
-        return view('interests.index', compact('received', 'sent'));
+        $guardianAnswers = $user->waliLinksAsSeeker()->where('status', 'active')->where('permission_level', 'full_proxy')->exists();
+
+        return view('interests.index', compact('received', 'sent', 'guardianAnswers'));
     }
 
     public function send(SendInterestRequest $request, int $recipientId): RedirectResponse
@@ -149,6 +151,10 @@ class InterestController extends Controller
         });
 
         $action = $request->action;
+
+        if ($action === 'accept' && $this->waliService->isHeldForFullProxy($interest)) {
+            return back()->with('info', 'Your guardian answers requests for you. They can accept this one from their dashboard.');
+        }
 
         if ($action === 'accept') {
             $interest->update([

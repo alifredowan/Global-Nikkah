@@ -53,6 +53,7 @@
                     <input type="hidden" name="{{ $key }}" value="{{ $value }}">
                 @endforeach
                 <select name="sort" onchange="this.form.submit()" aria-label="Sort profiles" class="field-input h-11 w-auto">
+                    <option value="suggested" @selected($sort === 'suggested')>Suggested</option>
                     <option value="newest" @selected($sort === 'newest')>Newest first</option>
                     <option value="verified" @selected($sort === 'verified')>ID verified first</option>
                     <option value="complete" @selected($sort === 'complete')>Most complete first</option>

@@ -83,13 +83,17 @@
                         </a>
 
                         @if($interest->status === 'pending')
-                            <form action="{{ route('interests.respond', $interest->id) }}" method="POST" class="inline">
-                                @csrf
-                                <input type="hidden" name="action" value="accept">
-                                <button type="submit" class="btn-primary text-xs font-bold h-11 px-4">
-                                    <span>Accept Interest</span>
-                                </button>
-                            </form>
+                            @if($guardianAnswers && $interest->wali_approval_status === 'pending')
+                                <span class="text-xs text-[var(--text-secondary)]">Your guardian answers this one</span>
+                            @else
+                                <form action="{{ route('interests.respond', $interest->id) }}" method="POST" class="inline">
+                                    @csrf
+                                    <input type="hidden" name="action" value="accept">
+                                    <button type="submit" class="btn-primary text-xs font-bold h-11 px-4">
+                                        <span>Accept Interest</span>
+                                    </button>
+                                </form>
+                            @endif
                             <form action="{{ route('interests.respond', $interest->id) }}" method="POST" class="inline">
                                 @csrf
                                 <input type="hidden" name="action" value="decline">
@@ -97,6 +101,10 @@
                                     <span>Decline</span>
                                 </button>
                             </form>
+                        @elseif($interest->status === 'accepted' && $interest->wali_approval_status === 'pending')
+                            <span class="badge-status text-[var(--color-info)] bg-[var(--color-info-bg)] border border-[var(--color-info-border)]">
+                                Awaiting Guardian Approval
+                            </span>
                         @elseif($interest->status === 'accepted')
                             <span class="badge-status text-[var(--color-success)] bg-[var(--color-success-bg)] border border-[var(--color-success-border)]">
                                 Mutual Consent

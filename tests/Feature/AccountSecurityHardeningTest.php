@@ -10,6 +10,7 @@ use App\Models\Profile;
 use App\Models\Report;
 use App\Models\User;
 use App\Models\VerificationRequest;
+use App\Models\WaliLink;
 use App\Services\AccountDeletionService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -54,6 +55,10 @@ class AccountSecurityHardeningTest extends TestCase
         $candidate = $this->createSeeker(['gender' => 'female', 'email' => 'private@example.test', 'phone' => '+8801711111111', 'name' => 'Visible Name']);
         $viewer = $role === 'seeker' ? $this->createSeeker() : User::factory()->create(['role' => 'wali', 'gender' => 'male', 'is_active' => true]);
         Interest::create(['sender_id' => $viewer->id, 'recipient_id' => $candidate->id, 'status' => 'pending', 'wali_approval_status' => 'not_required']);
+
+        if ($role === 'wali') {
+            WaliLink::create(['seeker_user_id' => $this->createSeeker(['gender' => 'male'])->id, 'wali_user_id' => $viewer->id, 'relationship_type' => 'father', 'permission_level' => 'view_only', 'status' => 'active']);
+        }
 
         $urls = ['/api/v1/discover', '/api/v1/profiles/'.$candidate->id, '/api/v1/interests'];
         if ($role === 'seeker') {

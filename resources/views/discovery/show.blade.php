@@ -62,7 +62,7 @@
                                 @endif
                                 @if($targetUser->isPro())
                                     <span class="badge-gold">
-                                        One-Time Pass
+                                        {{ $targetUser->isPremiumPlus() ? 'VIP member' : 'One-Time Pass' }}
                                     </span>
                                 @endif
                             </div>

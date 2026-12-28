@@ -75,6 +75,22 @@ class PaymentWebhookController extends Controller
             }
         }
 
+        $object = $event['data']['object'] ?? [];
+        $isFullRefund = $eventType === 'charge.refunded' && ($object['refunded'] ?? false) === true;
+        $isLostDispute = $eventType === 'charge.dispute.closed' && ($object['status'] ?? null) === 'lost';
+
+        if (($isFullRefund || $isLostDispute) && ! empty($object['payment_intent'])) {
+            $subscription = Subscription::where('payment_method', 'stripe')
+                ->where('payment_details->payment_intent', $object['payment_intent'])
+                ->first();
+
+            if ($subscription) {
+                $subscriptionService->revokeRefunded($subscription, $isFullRefund ? 'refund' : 'dispute_lost');
+            } else {
+                Log::warning("Stripe {$eventType} did not match any subscription.", ['payment_intent' => $object['payment_intent']]);
+            }
+        }
+
         return response()->json(['status' => 'success']);
     }
 
@@ -138,7 +154,48 @@ class PaymentWebhookController extends Controller
             }
         }
 
+        if (in_array($eventType, ['PAYMENT.CAPTURE.REFUNDED', 'PAYMENT.CAPTURE.REVERSED'], true)) {
+            $this->handlePayPalRefund($eventType, $event['resource'] ?? [], $subscriptionService);
+        }
+
         return response()->json(['status' => 'success']);
+    }
+
+    /**
+     * The event describes the refund; the capture it belongs to is in its "up" link.
+     *
+     * @param  array<string, mixed>  $resource
+     */
+    private function handlePayPalRefund(string $eventType, array $resource, SubscriptionService $subscriptionService): void
+    {
+        $orderId = $resource['supplementary_data']['related_ids']['order_id'] ?? null;
+        $captureLink = collect($resource['links'] ?? [])->firstWhere('rel', 'up')['href'] ?? '';
+        $captureId = str_contains($captureLink, '/captures/') ? basename($captureLink) : null;
+
+        $subscription = $orderId || $captureId
+            ? Subscription::where('payment_method', 'paypal')
+                ->where(fn ($query) => $query
+                    ->when($orderId, fn ($byOrder) => $byOrder->orWhere('payment_id', $orderId))
+                    ->when($captureId, fn ($byCapture) => $byCapture
+                        ->orWhere('payment_id', $captureId)
+                        ->orWhere('payment_details->id', $captureId)
+                        ->orWhere('payment_details->purchase_units[0]->payments->captures[0]->id', $captureId)))
+                ->first()
+            : null;
+
+        if (! $subscription) {
+            Log::warning("PayPal {$eventType} did not match any subscription.", ['resource_id' => $resource['id'] ?? null]);
+
+            return;
+        }
+
+        $refunded = (float) ($resource['seller_payable_breakdown']['total_refunded_amount']['value'] ?? $resource['amount']['value'] ?? 0);
+
+        if ($eventType === 'PAYMENT.CAPTURE.REFUNDED' && $refunded < (float) $subscription->amount_paid) {
+            return;
+        }
+
+        $subscriptionService->revokeRefunded($subscription, $eventType === 'PAYMENT.CAPTURE.REFUNDED' ? 'refund' : 'reversed');
     }
 
     protected function isKnownPlan(string $plan): bool

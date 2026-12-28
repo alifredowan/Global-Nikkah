@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
 
@@ -138,6 +139,41 @@ class User extends Authenticatable implements MustVerifyEmail
     public function waliLinksAsWali(): HasMany
     {
         return $this->hasMany(WaliLink::class, 'wali_user_id');
+    }
+
+    /**
+     * The gender this account may search. A guardian searches for the people they look after, so without
+     * anyone linked to them there is nobody to search for.
+     */
+    public function searchableGender(?string $requested = null): ?string
+    {
+        $opposites = ['male' => 'female', 'female' => 'male'];
+
+        if (! $this->isWali()) {
+            return $opposites[$this->gender] ?? $requested ?? 'female';
+        }
+
+        $genders = $this->activeWards()->pluck('gender')->filter()->unique()->map(fn (string $gender): string => $opposites[$gender]);
+
+        return $genders->contains($requested) ? $requested : $genders->first();
+    }
+
+    public function canViewProfileOf(self $target): bool
+    {
+        if ($this->isWali()) {
+            return $this->activeWards()->contains(fn (self $ward): bool => $ward->is($target)
+                || ($ward->gender !== $target->gender && ! $ward->hasBlockedRelationshipWith($target)));
+        }
+
+        return ! $this->isSeeker() || ! $this->gender || ! $target->gender || $this->gender !== $target->gender;
+    }
+
+    /**
+     * @return Collection<int, self>
+     */
+    private function activeWards(): Collection
+    {
+        return self::whereIn('id', $this->waliLinksAsWali()->where('status', 'active')->select('seeker_user_id'))->get();
     }
 
     /**

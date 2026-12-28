@@ -144,7 +144,7 @@ class WaliWorkflowService
     {
         $activeLink = WaliLink::where('seeker_user_id', $recipient->id)
             ->where('status', 'active')
-            ->where('permission_level', 'approve_required')
+            ->whereIn('permission_level', ['approve_required', 'full_proxy'])
             ->exists();
 
         $profileRequirement = $recipient->profile?->wali_required ?? false;
@@ -171,6 +171,11 @@ class WaliWorkflowService
             'wali_approval_status' => 'approved',
             'wali_id' => $wali->id,
         ]);
+
+        // A full proxy answers for the seeker, so their approval is the acceptance too.
+        if ($interest->status === 'pending' && $this->actsAsFullProxy($interest, $wali)) {
+            $interest->update(['status' => 'accepted', 'responded_at' => now()]);
+        }
 
         // If recipient also accepted, unlock conversation
         if ($interest->status === 'accepted') {
@@ -210,6 +215,23 @@ class WaliWorkflowService
         }
 
         return true;
+    }
+
+    /**
+     * The seeker chose a guardian who answers for them, and that guardian has not answered yet.
+     */
+    public function isHeldForFullProxy(Interest $interest): bool
+    {
+        return $interest->wali_approval_status === 'pending' && $this->actsAsFullProxy($interest);
+    }
+
+    private function actsAsFullProxy(Interest $interest, ?User $wali = null): bool
+    {
+        return WaliLink::where('seeker_user_id', $interest->recipient_id)
+            ->where('status', 'active')
+            ->where('permission_level', 'full_proxy')
+            ->when($wali, fn ($query) => $query->where('wali_user_id', $wali->id))
+            ->exists();
     }
 
     /**

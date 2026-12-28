@@ -215,7 +215,7 @@ class MatchingEngineService
                     ->where('gender', $targetGender);
             });
 
-        $candidates = $query->get();
+        $candidates = $query->withBoost()->get();
 
         return $candidates->map(function (Profile $candidate) use ($profile) {
             $candidate->compatibility_score = $this->computeCompatibility($profile, $candidate);
@@ -223,7 +223,7 @@ class MatchingEngineService
 
             return $candidate;
         })->sortByDesc(function (Profile $candidate) {
-            $boostScore = $candidate->user->isPremium() ? 1000 : 0;
+            $boostScore = $candidate->is_boosted ? 2000 : ($candidate->user->isPremium() ? 1000 : 0);
 
             return $boostScore + $candidate->compatibility_score;
         })->take($limit)->values();

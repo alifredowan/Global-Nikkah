@@ -98,7 +98,7 @@ class ChatController extends Controller
                     });
                 })->first();
 
-            if ($interest) {
+            if ($interest?->canChatUnlock()) {
                 $conversation = $this->waliService->createOrUnlockConversation($interest);
             }
         }

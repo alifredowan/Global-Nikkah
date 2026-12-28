@@ -193,6 +193,38 @@ class SubscriptionService
     }
 
     /**
+     * Take back a membership whose payment was fully refunded or lost in a dispute. Safe to call twice.
+     */
+    public function revokeRefunded(Subscription $subscription, string $reason): void
+    {
+        DB::transaction(function () use ($subscription, $reason): void {
+            $locked = Subscription::whereKey($subscription->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->status === 'refunded') {
+                return;
+            }
+
+            $wasActive = $locked->status === 'active';
+            $locked->update(['status' => 'refunded', 'ends_at' => now()]);
+
+            // An older pass that was already replaced must not take away the current one.
+            if ($wasActive) {
+                Subscription::create([
+                    'user_id' => $locked->user_id,
+                    'plan' => 'free',
+                    'status' => 'active',
+                    'starts_at' => now(),
+                ]);
+            }
+
+            AuditLog::record($locked->user_id, 'subscription_refunded', 'Subscription', $locked->id, [
+                'reason' => $reason,
+                'payment_id' => $locked->payment_id,
+            ]);
+        });
+    }
+
+    /**
      * Cancel an active subscription and downgrade user to free tier.
      */
     public function cancelSubscription(User $user): Subscription

@@ -39,6 +39,10 @@ class MarriageCompletionService
             throw new InvalidArgumentException('The selected candidate account is already marked as married.');
         }
 
+        if (! $spouse->is_active || ! $this->haveMutualInterest($initiator, $spouse)) {
+            throw new InvalidArgumentException('You can only record a Nikah with someone you are matched with here.');
+        }
+
         // Determine Groom and Bride based on gender
         $groomId = $initiator->gender === 'male' ? $initiator->id : $spouse->id;
         $brideId = $initiator->gender === 'female' ? $initiator->id : $spouse->id;
@@ -91,17 +95,31 @@ class MarriageCompletionService
             return;
         }
 
-        $isSpouse = ($confirmer->id === $marriage->groom_id || $confirmer->id === $marriage->bride_id);
+        if ($marriage->status !== 'pending_confirmation') {
+            throw new InvalidArgumentException('This Nikah request is no longer open.');
+        }
+
+        // The person who asked cannot also answer, and neither can a guardian who only stands for them.
+        if ($confirmer->id === $marriage->initiated_by_user_id) {
+            throw new InvalidArgumentException('Your spouse or their guardian needs to confirm this Nikah.');
+        }
+
+        $respondentId = $marriage->initiated_by_user_id === $marriage->groom_id ? $marriage->bride_id : $marriage->groom_id;
+        $isSpouse = $confirmer->id === $respondentId;
         $isWali = false;
         if (! $isSpouse && $confirmer->isWali()) {
             $isWali = $confirmer->waliLinksAsWali()
-                ->whereIn('seeker_user_id', [$marriage->groom_id, $marriage->bride_id])
+                ->where('seeker_user_id', $respondentId)
                 ->where('status', 'active')
                 ->exists();
         }
 
         if (! $isSpouse && ! $isWali && ! $confirmer->isAdmin()) {
             throw new InvalidArgumentException('You are not authorized to confirm this marriage.');
+        }
+
+        if ($marriage->groom->isMarried() || $marriage->bride->isMarried()) {
+            throw new InvalidArgumentException('One of these accounts is already marked as married.');
         }
 
         DB::transaction(function () use ($marriage, $confirmer) {
@@ -204,12 +222,26 @@ class MarriageCompletionService
             throw new InvalidArgumentException('You are not authorized to decline this marriage.');
         }
 
+        if ($marriage->status !== 'pending_confirmation') {
+            throw new InvalidArgumentException('This Nikah request is no longer open.');
+        }
+
         $marriage->update(['status' => 'declined']);
 
         AuditLog::record($decliner->id, 'nikah_declined', 'Marriage', $marriage->id);
 
         $spouse = $marriage->spouseOf($decliner);
         $spouse?->notify(new NikahMilestoneNotification($marriage, 'declined'));
+    }
+
+    private function haveMutualInterest(User $first, User $second): bool
+    {
+        return Interest::where('status', 'accepted')
+            ->whereNotIn('wali_approval_status', ['pending', 'rejected'])
+            ->where(fn ($query) => $query
+                ->where(fn ($sent) => $sent->where('sender_id', $first->id)->where('recipient_id', $second->id))
+                ->orWhere(fn ($received) => $received->where('sender_id', $second->id)->where('recipient_id', $first->id)))
+            ->exists();
     }
 
     /**

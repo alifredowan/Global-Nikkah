@@ -80,6 +80,7 @@ class MarriageMilestoneTest extends TestCase
 
         $groom = $this->createSeeker('male');
         $bride = $this->createSeeker('female');
+        Interest::create(['sender_id' => $groom->id, 'recipient_id' => $bride->id, 'status' => 'accepted', 'wali_approval_status' => 'approved']);
 
         $response = $this->actingAs($groom)->post(route('marriages.initiate'), [
             'spouse_id' => $bride->id,

@@ -52,7 +52,7 @@
                             <span>Nikah Pending &rarr;</span>
                         @endif
                     </a>
-                @elseif($otherUser && !Auth::user()->isMarried() && !$otherUser->isMarried() && $conversation->status !== 'locked' && (!$waliObserver || Auth::id() !== $waliObserver->id))
+                @elseif($otherUser && !Auth::user()->isMarried() && !$otherUser->isMarried() && ! $conversation->isLocked() && (!$waliObserver || Auth::id() !== $waliObserver->id))
                     <button type="button" onclick="document.getElementById('declareNikahModal').classList.remove('hidden')" class="btn-primary h-9 px-3.5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>
                         <span>Declare Nikah</span>
@@ -134,10 +134,10 @@
                 }
             @endphp
 
-            @if($conversation->status === 'locked')
+            @if($conversation->isLocked())
                 <div class="pt-4 border-t border-[var(--border-subtle)] text-center py-3.5 px-4 text-xs text-[var(--text-secondary)] bg-[var(--bg-canvas)] rounded-[var(--radius-md)] flex items-center justify-center gap-2">
                     <svg class="w-4 h-4 text-[var(--text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                    <span>This conversation is locked ({{ $conversation->locked_reason === 'candidate_married' ? 'Participant completed Nikah milestone' : 'Archived' }}). Messages are preserved as read-only.</span>
+                    <span>{{ $conversation->isWaitingForWali() ? 'This conversation opens once the guardian approves it.' : 'This conversation is locked ('.($conversation->locked_reason === 'candidate_married' ? 'Participant completed Nikah milestone' : 'Archived').'). Messages are preserved as read-only.' }}</span>
                 </div>
             @elseif(! $myPivot)
                 <div class="pt-4 border-t border-[var(--border-subtle)] text-center py-3.5 px-4 text-xs text-[var(--text-secondary)] bg-[var(--bg-canvas)] rounded-[var(--radius-md)]">
@@ -213,7 +213,7 @@
     </div>
 </div>
 
-@if($otherUser && !Auth::user()->isMarried() && !$otherUser->isMarried() && $conversation->status !== 'locked')
+@if($otherUser && !Auth::user()->isMarried() && !$otherUser->isMarried() && ! $conversation->isLocked())
 <!-- Declare Nikah Completion Modal -->
 <div id="declareNikahModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="card-ledger bg-[var(--bg-surface)] max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-5">

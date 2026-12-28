@@ -34,6 +34,9 @@
             <span>{{ ucfirst(str_replace('_', ' ', $candidate->marital_status ?? 'status not specified')) }}</span>
             <span aria-hidden="true">&middot;</span>
             <span>{{ $profile->wali_required ? 'Wali involved' : 'Self-guided' }}</span>
+            @if($profile->is_boosted)
+                <span class="badge-gold">VIP member</span>
+            @endif
             @if($candidate->is_verified)
                 <span class="badge-verified">ID verified</span>
             @endif

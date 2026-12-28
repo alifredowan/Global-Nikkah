@@ -265,12 +265,16 @@ class ProfileController extends Controller
                 return redirect()->route('discovery.index')->with('error', 'Profile not available.');
             }
 
+            if ($currentUser->hasBlockedRelationshipWith($targetUser) || ! $currentUser->canViewProfileOf($targetUser)) {
+                return redirect()->route('discovery.index')->with('error', 'Profile not available.');
+            }
+
             // Gating: If not owner, user must be Pro OR have mutual accepted interest
-            $hasAcceptedInterest = Interest::where(function ($q) use ($currentUser, $targetUser) {
-                $q->where('sender_id', $currentUser->id)->where('recipient_id', $targetUser->id);
-            })->orWhere(function ($q) use ($currentUser, $targetUser) {
-                $q->where('sender_id', $targetUser->id)->where('recipient_id', $currentUser->id);
-            })->where('status', 'accepted')->exists();
+            $hasAcceptedInterest = Interest::where('status', 'accepted')
+                ->where(fn ($query) => $query
+                    ->where(fn ($sent) => $sent->where('sender_id', $currentUser->id)->where('recipient_id', $targetUser->id))
+                    ->orWhere(fn ($received) => $received->where('sender_id', $targetUser->id)->where('recipient_id', $currentUser->id)))
+                ->exists();
 
             if (! $currentUser->isPro() && ! $hasAcceptedInterest) {
                 return redirect()->route('subscription.pricing')

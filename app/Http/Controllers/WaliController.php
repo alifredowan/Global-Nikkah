@@ -42,6 +42,7 @@ class WaliController extends Controller
         $pendingInterests = Interest::with(['sender.profile', 'recipient'])
             ->whereIn('recipient_id', $wardUserIds)
             ->where('wali_approval_status', 'pending')
+            ->whereIn('status', ['pending', 'accepted'])
             ->latest()
             ->get();
 
@@ -173,7 +174,9 @@ class WaliController extends Controller
 
         AuditLog::record($wali->id, 'wali_approved_interest', 'Interest', $interest->id);
 
-        return back()->with('success', 'Interest request approved by Guardian! The conversation is now unlocked for halal discussion.');
+        return back()->with('success', $interest->fresh()->canChatUnlock()
+            ? 'Request approved. They can now talk, and you can read the conversation.'
+            : 'Request approved. The conversation opens once your family member accepts too.');
     }
 
     public function rejectInterest(int $interestId): RedirectResponse

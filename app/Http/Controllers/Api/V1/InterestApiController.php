@@ -138,6 +138,10 @@ class InterestApiController extends Controller
             return response()->json(['status' => 'error', 'message' => "This interest request has already been {$interest->status}."], 409);
         }
 
+        if ($request->action === 'accept' && $this->waliService->isHeldForFullProxy($interest)) {
+            return response()->json(['status' => 'error', 'message' => 'Your guardian answers requests for you.'], 403);
+        }
+
         if ($request->action === 'accept') {
             $interest->update(['status' => 'accepted', 'responded_at' => now()]);
             $conversation = null;
@@ -155,7 +159,7 @@ class InterestApiController extends Controller
             ]);
         }
 
-        $interest->update(['status' => $request->action, 'responded_at' => now()]);
+        $interest->update(['status' => $request->action === 'decline' ? 'declined' : 'ignored', 'responded_at' => now()]);
 
         if ($request->action === 'decline') {
             $this->notificationService->interestResponded($interest, 'declined');

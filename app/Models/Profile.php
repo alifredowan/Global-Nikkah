@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -158,6 +159,25 @@ class Profile extends Model
             'rarely' => 'Jummah and Eid',
             default => ucfirst(str_replace('_', ' ', (string) $value)),
         };
+    }
+
+    /**
+     * Adds is_boosted: true while the member has an active plan that includes the profile boost.
+     */
+    public function scopeWithBoost(Builder $query): Builder
+    {
+        if ($query->getQuery()->columns === null) {
+            $query->select('profiles.*');
+        }
+
+        return $query->selectSub(
+            Subscription::selectRaw('count(*)')
+                ->whereColumn('subscriptions.user_id', 'profiles.user_id')
+                ->where('status', 'active')
+                ->where(fn (Builder $active) => $active->whereNull('ends_at')->orWhere('ends_at', '>', now()))
+                ->whereIn('plan', SubscriptionPlan::where('profile_boost', true)->select('slug')),
+            'is_boosted'
+        )->withCasts(['is_boosted' => 'boolean']);
     }
 
     /**
